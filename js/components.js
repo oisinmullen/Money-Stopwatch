@@ -251,6 +251,20 @@
 </footer>`;
   }
 
+  /* Warn when a paycheck estimate uses tax tables that need revalidation. */
+  function showPaycheckRateNotice() {
+    if (!/(?:^|\/)paycheck-calculator(?:\/|$)/.test(currentPath())) return;
+    var container = document.querySelector('main .container');
+    if (!container || document.getElementById('paycheck-rate-notice')) return;
+    var notice = document.createElement('aside');
+    notice.id = 'paycheck-rate-notice';
+    notice.className = 'card';
+    notice.style.marginBottom = '1rem';
+    notice.setAttribute('aria-label', 'Paycheck calculator data notice');
+    notice.textContent = 'Some rates in these calculators are outdated. Use the results for illustration only, not as an estimate of your current take-home pay.';
+    container.insertBefore(notice, container.firstChild);
+  }
+
   /* ── Inject on DOM ready ──────────────── */
   function inject() {
     var headerSlot = document.getElementById('site-header-slot');
@@ -259,6 +273,7 @@
     var footerSlot = document.getElementById('site-footer-slot');
     if (footerSlot) footerSlot.outerHTML = buildEmailBanner() + buildFooter();
 
+    showPaycheckRateNotice();
     initEmailBanner();
 
     setTimeout(function () {
