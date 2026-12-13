@@ -16,15 +16,15 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <meta name="description" content="Calculate overtime pay instantly. Enter your hourly rate and overtime hours worked. Supports 1.5×, 2× and custom multipliers with a tax toggle.">
+  <meta name="description" content="Calculate overtime pay instantly. Enter your hourly rate and overtime hours worked. Supports 1.5×, 2× and custom multipliers.">
   <meta property="og:title" content="Overtime Pay Calculator | MoneyStopwatch">
-  <meta property="og:description" content="Calculate your overtime pay instantly. Enter hourly rate, regular hours, and overtime hours. Supports custom OT multipliers (1.5×, 2×). Includes optional tax toggle.">
+  <meta property="og:description" content="Calculate your overtime pay instantly. Enter hourly rate, regular hours, and overtime hours. Supports custom OT multipliers (1.5×, 2×).">
   <meta property="og:url" content="https://moneystopwatch.com/overtime-calculator.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://moneystopwatch.com/assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Overtime Pay Calculator | MoneyStopwatch">
-  <meta name="twitter:description" content="Calculate your overtime pay instantly. Enter hourly rate, regular hours, and overtime hours. Supports custom OT multipliers (1.5×, 2×). Includes optional tax toggle.">
+  <meta name="twitter:description" content="Calculate your overtime pay instantly. Enter hourly rate, regular hours, and overtime hours. Supports custom OT multipliers (1.5×, 2×).">
   <link rel="canonical" href="https://moneystopwatch.com/overtime-calculator.html">
   <link rel="stylesheet" href="css/style.css">
   <script type="application/ld+json">
@@ -38,14 +38,6 @@
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "Overtime pay is calculated by multiplying your hourly rate by an overtime multiplier (usually 1.5x for time and a half). For example, if you earn $20/hour and work 10 hours of overtime at 1.5x, you earn $20 × 1.5 × 10 = $300 in overtime pay."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is overtime taxed differently?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Overtime pay is taxed at the same federal income tax rates as regular wages. However, because overtime increases your total income for the pay period, it may push you into a higher tax bracket temporarily."
         }
       },
       {
@@ -69,7 +61,7 @@
 
     <div class="page-hero">
       <h1>Overtime Pay Calculator</h1>
-      <p>Calculate regular pay, overtime pay, and total earnings — with a custom overtime multiplier.</p>
+      <p>Calculate regular pay, overtime pay, and total earnings before taxes and deductions, using your chosen overtime multiplier.</p>
     </div>
 
     <div class="card calculator-card">
@@ -112,16 +104,6 @@
         </div>
       </div>
 
-      <div style="margin-top:1.25rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
-        <div class="checkbox-group">
-          <label class="toggle">
-            <input type="checkbox" id="no-tax-toggle">
-            <span class="toggle-slider"></span>
-          </label>
-          <span class="toggle-label">Show "No Tax on Overtime" comparison</span>
-        </div>
-      </div>
-
       <div class="btn-row mt-3">
         <button class="btn btn-primary btn-lg" id="btn-calc-ot">Calculate</button>
         <button class="btn btn-ghost" id="btn-reset-ot">Reset</button>
@@ -151,21 +133,6 @@
       <table class="results-table" id="ot-detail-table">
         <tbody id="ot-detail-body"></tbody>
       </table>
-
-      <div id="no-tax-section" style="display:none;margin-top:1.5rem;">
-        <h4 style="margin-bottom:.75rem;font-size:.95rem;">No Tax on Overtime — Your Estimated Savings</h4>
-        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;">No tax on overtime is an active federal tax deduction available for qualifying workers from tax year 2025, following the passage of the One Big Beautiful Bill Act in July 2025. This estimate shows how much extra take-home pay the deduction can put in your paycheck.</p>
-        <div class="stats-row" style="grid-template-columns:repeat(2,1fr);">
-          <div class="stat-card">
-            <div class="stat-label">Est. Tax on OT (22% bracket)</div>
-            <div class="stat-value" style="color:var(--red);" id="res-ot-tax">—</div>
-          </div>
-          <div class="stat-card" style="border-color:rgba(16,185,129,.35);">
-            <div class="stat-label" style="color:var(--accent);">OT Take-Home (No Tax)</div>
-            <div class="stat-value" style="color:var(--accent);" id="res-ot-net">—</div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- FAQ -->
@@ -175,10 +142,6 @@
         <div class="faq-item">
           <div class="faq-question">How is overtime pay calculated? <span class="faq-icon">+</span></div>
           <div class="faq-answer">Overtime pay = hourly rate × overtime multiplier × overtime hours. Under US federal law (FLSA), the multiplier is at least 1.5 for hours over 40/week. Example: $20/hr × 1.5 × 10 hrs = $300 overtime pay.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-question">Is overtime taxed at a higher rate? <span class="faq-icon">+</span></div>
-          <div class="faq-answer">For most workers, overtime has historically been taxed at the same marginal income tax rate as regular wages. However, the One Big Beautiful Bill Act (signed July 2025) established a federal deduction for overtime pay starting with tax year 2025, meaning qualifying workers can deduct overtime wages from their federal taxable income. Use the toggle above to see your estimated savings.</div>
         </div>
         <div class="faq-item">
           <div class="faq-question">Does every employer have to pay 1.5× overtime? <span class="faq-icon">+</span></div>
@@ -195,7 +158,7 @@
 
     <div class="card mt-3" style="margin-top:2rem;">
       <h2 style="font-size:1rem;margin-bottom:.75rem;">Related Calculators</h2>
-      <p style="font-size:.88rem;color:var(--muted);"><a href="/time-and-a-half-calculator.html" style="color:var(--accent);">Time and a Half Calculator</a> · <a href="/pay-raise-calculator.html" style="color:var(--accent);">Pay Raise Calculator</a> · <a href="/feed/no-tax-on-overtime-explained.html" style="color:var(--accent);">No Tax on Overtime, Explained</a></p>
+      <p style="font-size:.88rem;color:var(--muted);"><a href="/time-and-a-half-calculator.html" style="color:var(--accent);">Time and a Half Calculator</a> · <a href="/pay-raise-calculator.html" style="color:var(--accent);">Pay Raise Calculator</a></p>
     </div>
 
   </div>
@@ -214,9 +177,6 @@
 
   document.getElementById('btn-calc-ot').addEventListener('click', calculate);
   document.getElementById('btn-reset-ot').addEventListener('click', resetForm);
-  document.getElementById('no-tax-toggle').addEventListener('change', function () {
-    document.getElementById('no-tax-section').style.display = this.checked ? 'block' : 'none';
-  });
 
   function getMultiplier() {
     var sel = document.getElementById('ot-multiplier').value;
@@ -257,13 +217,6 @@
       row('Overtime Pay (' + otHrs + ' × ' + fmt(otRate) + ')', fmt(otPay)),
       '<tr class="total"><td>Total Gross Pay</td><td>' + fmt(total) + '</td></tr>',
     ].join('');
-
-    // No-tax section
-    var taxEst = otPay * 0.22;
-    document.getElementById('res-ot-tax').textContent = fmt(taxEst);
-    document.getElementById('res-ot-net').textContent = fmt(otPay);
-    document.getElementById('no-tax-section').style.display =
-      document.getElementById('no-tax-toggle').checked ? 'block' : 'none';
 
     document.getElementById('ot-results').style.display = 'block';
     document.getElementById('ot-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
