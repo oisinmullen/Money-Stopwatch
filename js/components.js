@@ -114,7 +114,7 @@
 
     var stopwatchLink = '<a href="' + resolveHref('/index.html') + '" class="' + (isActive('/index.html') ? 'active' : '') + '">Stopwatch</a>';
     var celebLink     = '<a href="' + resolveHref('/elon-musk-earnings-counter.html') + '" class="' + (isActive('/elon-musk-earnings-counter.html') ? 'active' : '') + '">Celebrity Earnings</a>';
-    var feedLink      = '<a href="' + resolveHref('/feed/index.html') + '" class="' + (isActive('/feed/') ? 'active' : '') + '">The Feed</a>';
+    var feedLink      = '<a href="' + resolveHref('/feed/') + '" class="' + (isActive('/feed/') ? 'active' : '') + '">The Feed</a>';
     var guidesLink    = '<a href="' + resolveHref('/guides/') + '" class="' + (isActive('/guides/') ? 'active' : '') + '">Guides</a>';
 
     return [
