@@ -115,7 +115,7 @@
     var stopwatchLink = '<a href="' + resolveHref('/index.html') + '" class="' + (isActive('/index.html') ? 'active' : '') + '">Stopwatch</a>';
     var celebLink     = '<a href="' + resolveHref('/elon-musk-earnings-counter.html') + '" class="' + (isActive('/elon-musk-earnings-counter.html') ? 'active' : '') + '">Celebrity Earnings</a>';
     var feedLink      = '<a href="' + resolveHref('/feed/index.html') + '" class="' + (isActive('/feed/') ? 'active' : '') + '">The Feed</a>';
-    var guidesLink    = '<a href="' + resolveHref('/guides/index.html') + '" class="' + (isActive('/guides/') ? 'active' : '') + '">Guides</a>';
+    var guidesLink    = '<a href="' + resolveHref('/guides/') + '" class="' + (isActive('/guides/') ? 'active' : '') + '">Guides</a>';
 
     return [
       '<header class="site-header">',
@@ -237,7 +237,7 @@
       <div class="footer-col">
         <h4>Guides</h4>
         <ul>
-          <li><a href="${r('/guides/index.html')}">Money Guides</a></li>
+          <li><a href="${r('/guides/')}">Money Guides</a></li>
           <li><a href="${r('/how-to-ask-for-a-raise.html')}">How to Ask for a Raise</a></li>
           <li><a href="${r('/elon-musk-earnings-counter.html')}">Elon Musk Earnings Counter</a></li>
         </ul>
