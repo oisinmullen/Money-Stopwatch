@@ -153,6 +153,7 @@
         <input type="hidden" name="locale" value="en">
         <button type="submit" class="msw-email-btn">Send Me the Checklist</button>
       </form>
+      <p class="msw-email-status" id="msw-email-status" role="status" aria-atomic="true"></p>
     </div>
   </div>
 </div>
@@ -167,6 +168,10 @@
 .msw-email-input::placeholder{color:#6b7280}
 .msw-email-btn{background:#10b981;color:#000;font-weight:700;font-family:inherit;font-size:14px;border:none;border-radius:8px;padding:10px 20px;cursor:pointer;white-space:nowrap;transition:background .15s}
 .msw-email-btn:hover{background:#059669}
+.msw-email-btn[aria-disabled="true"]{cursor:default;opacity:.8}
+.msw-email-status{font-size:14px;line-height:1.5;color:#a7f3d0;margin:0;max-width:26rem}
+.msw-email-status:not(:empty){margin-top:8px}
+.msw-email-status.is-error{color:#fecaca}
 .msw-email-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .msw-email-input{box-sizing:border-box}
 .msw-email-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -177,6 +182,57 @@
 .msw-email-btn{width:100%}
 }
 </style>`;
+  }
+
+  function initEmailBanner() {
+    var form = document.getElementById('msw-email-form');
+    var status = document.getElementById('msw-email-status');
+    if (!form || !status) return;
+    var button = form.querySelector('button[type="submit"]');
+    var email = form.elements.namedItem('EMAIL');
+    var pending = false;
+    var submitted = false;
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (pending || submitted || !form.reportValidity()) return;
+
+      pending = true;
+      var body = new URLSearchParams(new FormData(form));
+      var controller = new AbortController();
+      var timeout = setTimeout(function () { controller.abort(); }, 12000);
+      email.readOnly = true;
+      button.setAttribute('aria-disabled', 'true');
+      form.setAttribute('aria-busy', 'true');
+      status.classList.remove('is-error');
+      status.textContent = 'Sending your request…';
+
+      try {
+        var response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: body,
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error('Checklist request failed');
+        var result = await response.json();
+        if (result.success !== true) throw new Error('Checklist request not accepted');
+
+        submitted = true;
+        form.reset();
+        button.textContent = 'Submitted';
+        status.textContent = 'Thanks! We received your request. Check your inbox for the checklist.';
+      } catch (error) {
+        button.removeAttribute('aria-disabled');
+        email.readOnly = false;
+        status.classList.add('is-error');
+        status.textContent = 'We couldn’t confirm your request. Check your inbox before trying again.';
+      } finally {
+        clearTimeout(timeout);
+        form.removeAttribute('aria-busy');
+        pending = false;
+      }
+    });
   }
 
   /* ── Build Footer ─────────────────────── */
@@ -245,7 +301,10 @@
     if (headerSlot) headerSlot.outerHTML = buildHeader();
 
     var footerSlot = document.getElementById('site-footer-slot');
-    if (footerSlot) footerSlot.outerHTML = buildEmailBanner() + buildFooter();
+    if (footerSlot) {
+      footerSlot.outerHTML = buildEmailBanner() + buildFooter();
+      initEmailBanner();
+    }
 
     showPaycheckRateNotice();
 
