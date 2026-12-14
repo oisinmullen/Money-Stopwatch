@@ -148,79 +148,6 @@
     .bundle-btn:hover { opacity: .87; }
 
     /* Email capture */
-    .email-banner {
-      background: #0d1f18;
-      border: 1px solid #10b981;
-      border-radius: 12px;
-      padding: 24px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2rem;
-      max-width: 100%;
-      overflow: hidden;
-      box-sizing: border-box;
-    }
-    @media (max-width: 720px) {
-      .email-banner { flex-direction: column; align-items: flex-start; padding: 20px; }
-    }
-    .email-banner-text h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: .35rem;
-    }
-    .email-banner-text p {
-      font-size: .85rem;
-      color: #9ca3af;
-      line-height: 1.5;
-    }
-    .email-form {
-      display: flex;
-      gap: .5rem;
-      flex-shrink: 0;
-    }
-    @media (max-width: 768px) {
-      .email-form { width: 100%; flex-direction: column; gap: 8px; }
-      .email-form input { flex: 1; width: 100%; box-sizing: border-box; }
-      .email-form button { width: 100%; box-sizing: border-box; }
-    }
-    .email-form input {
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
-      border-radius: 7px;
-      color: #fff;
-      font-family: inherit;
-      font-size: .88rem;
-      padding: .55rem .8rem;
-      outline: none;
-      width: 240px;
-      transition: border-color .15s;
-    }
-    .email-form input:focus { border-color: #10b981; }
-    .email-form input::placeholder { color: #6b7280; }
-    .email-form button {
-      background: #10b981;
-      color: #000;
-      border: none;
-      border-radius: 7px;
-      padding: .55rem 1.1rem;
-      font-size: .85rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: opacity .15s;
-    }
-    .email-form button:hover { opacity: .87; }
-    .email-msg {
-      font-size: .85rem;
-      font-weight: 600;
-      margin-top: .25rem;
-    }
-    .email-msg.success { color: #10b981; }
-    .email-msg.error { color: #ef4444; }
-
     /* Regular guides grid */
     .guides-grid {
       display: grid;
@@ -350,22 +277,6 @@
     <hr class="section-divider">
 
     <!-- Email Capture -->
-    <div class="email-banner" id="email-banner">
-      <div class="email-banner-text">
-        <h3>Get a free budgeting checklist</h3>
-        <p>Join readers getting free money guides and financial tips.</p>
-      </div>
-      <div>
-        <form class="email-form" id="email-form">
-          <input type="email" name="email" placeholder="you@email.com" required>
-          <button type="submit">Send Me the Checklist</button>
-        </form>
-        <div class="email-msg" id="email-msg" style="display:none;"></div>
-      </div>
-    </div>
-
-    <hr class="section-divider">
-
     <!-- BUDGETING -->
     <div class="section-label">BUDGETING</div>
     <div class="guides-grid">
@@ -501,33 +412,6 @@
 (function () {
   'use strict';
 
-  /* Email form */
-  var emailForm = document.getElementById('email-form');
-  var emailMsg = document.getElementById('email-msg');
-  emailForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var data = new FormData(emailForm);
-    fetch('https://formspree.io/f/xgojokll', {
-      method: 'POST',
-      body: data,
-      headers: { 'Accept': 'application/json' }
-    }).then(function (res) {
-      if (res.ok) {
-        emailForm.style.display = 'none';
-        emailMsg.style.display = '';
-        emailMsg.className = 'email-msg success';
-        emailMsg.textContent = 'Checklist on its way — check your inbox.';
-      } else {
-        emailMsg.style.display = '';
-        emailMsg.className = 'email-msg error';
-        emailMsg.textContent = 'Something went wrong — try again.';
-      }
-    }).catch(function () {
-      emailMsg.style.display = '';
-      emailMsg.className = 'email-msg error';
-      emailMsg.textContent = 'Something went wrong — try again.';
-    });
-  });
 })();
 </script>
 </body>

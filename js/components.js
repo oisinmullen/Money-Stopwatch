@@ -143,14 +143,16 @@
   <div class="msw-email-inner">
     <div class="msw-email-text">
       <div class="msw-email-heading">Get a Free Budgeting Checklist</div>
-      <div class="msw-email-sub">Join readers getting free money guides and financial tips.</div>
+      <div class="msw-email-sub">Enter your email and we’ll send you the PDF. We use Brevo to save and fulfil checklist requests, not to sign you up for marketing.</div>
     </div>
     <div class="msw-email-form-wrap">
-      <form class="msw-email-form" id="msw-email-form">
-        <input type="email" name="email" class="msw-email-input" placeholder="your@email.com" required>
+      <form class="msw-email-form" id="msw-email-form" method="post" action="https://452cdaf0.sibforms.com/serve/MUIFAEUG1unl2689Vs_dqFSZPQ1n6hlZEF2DSg6rpTRX0Ob2hUBEao0iXgBYGCZPolB4QXpK6k_DGeLS4WwI7phAvmjHnwEauGfmw3BHlQIU8HvCRHRXhrz4b3CKgeroOaLtMGuGLfjRyyzkW4tw7EUvY3D0yormwAMtntvmCOR5_tKThgytdHNTY7fH_rmWJ1ynbNdaKKeeKR8r8g==">
+        <label class="msw-email-label" for="msw-checklist-address">Email address</label>
+        <input type="email" name="EMAIL" id="msw-checklist-address" class="msw-email-input" placeholder="your@email.com" autocomplete="email" maxlength="254" required>
+        <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+        <input type="hidden" name="locale" value="en">
         <button type="submit" class="msw-email-btn">Send Me the Checklist</button>
       </form>
-      <div class="msw-email-msg" id="msw-email-msg" style="display:none;"></div>
     </div>
   </div>
 </div>
@@ -161,11 +163,13 @@
 .msw-email-sub{font-size:14px;color:#9ca3af;line-height:1.5}
 .msw-email-form{display:flex;gap:8px}
 .msw-email-input{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:10px 16px;color:#fff;font-family:inherit;font-size:14px;outline:none;width:240px;max-width:100%;transition:border-color .15s}
-.msw-email-input:focus{border-color:#10b981}
+.msw-email-input:focus{border-color:#10b981;outline:2px solid #10b981;outline-offset:2px}
 .msw-email-input::placeholder{color:#6b7280}
 .msw-email-btn{background:#10b981;color:#000;font-weight:700;font-family:inherit;font-size:14px;border:none;border-radius:8px;padding:10px 20px;cursor:pointer;white-space:nowrap;transition:background .15s}
 .msw-email-btn:hover{background:#059669}
-.msw-email-msg{font-size:15px;font-weight:600;margin-top:4px}
+.msw-email-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.msw-email-input{box-sizing:border-box}
+.msw-email-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:768px){
 .msw-email-inner{flex-direction:column;align-items:flex-start}
 .msw-email-form{flex-direction:column;width:100%}
@@ -173,36 +177,6 @@
 .msw-email-btn{width:100%}
 }
 </style>`;
-  }
-
-  function initEmailBanner() {
-    var form = document.getElementById('msw-email-form');
-    var msg = document.getElementById('msw-email-msg');
-    if (!form) return;
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var email = form.querySelector('.msw-email-input').value;
-      fetch('https://formspree.io/f/xgojokll', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ email: email })
-      }).then(function (res) {
-        if (res.ok) {
-          form.style.display = 'none';
-          msg.style.display = '';
-          msg.style.color = '#10b981';
-          msg.textContent = '✓ Checklist on its way — check your inbox.';
-        } else {
-          msg.style.display = '';
-          msg.style.color = '#ef4444';
-          msg.textContent = 'Something went wrong — try again.';
-        }
-      }).catch(function () {
-        msg.style.display = '';
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Something went wrong — try again.';
-      });
-    });
   }
 
   /* ── Build Footer ─────────────────────── */
@@ -274,7 +248,6 @@
     if (footerSlot) footerSlot.outerHTML = buildEmailBanner() + buildFooter();
 
     showPaycheckRateNotice();
-    initEmailBanner();
 
     setTimeout(function () {
       // Mobile hamburger — open/close full nav
