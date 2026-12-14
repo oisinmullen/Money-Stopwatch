@@ -143,7 +143,7 @@
   <div class="msw-email-inner">
     <div class="msw-email-text">
       <div class="msw-email-heading">Get a Free Budgeting Checklist</div>
-      <div class="msw-email-sub">Enter your email and we’ll send you the PDF. We use Brevo to save and fulfil checklist requests, not to sign you up for marketing.</div>
+      <div class="msw-email-sub">Enter your email for the free PDF.</div>
     </div>
     <div class="msw-email-form-wrap">
       <form class="msw-email-form" id="msw-email-form" method="dialog" data-endpoint="https://452cdaf0.sibforms.com/serve/MUIFAEUG1unl2689Vs_dqFSZPQ1n6hlZEF2DSg6rpTRX0Ob2hUBEao0iXgBYGCZPolB4QXpK6k_DGeLS4WwI7phAvmjHnwEauGfmw3BHlQIU8HvCRHRXhrz4b3CKgeroOaLtMGuGLfjRyyzkW4tw7EUvY3D0yormwAMtntvmCOR5_tKThgytdHNTY7fH_rmWJ1ynbNdaKKeeKR8r8g==">
