@@ -138,6 +138,12 @@
       <p class="text-sm text-muted" style="margin-top:.75rem;">Estimates are before deductions and use 52 working weeks per year. Per-second rates are for time worked, not every second of the year.</p>
     </div>
 
+    <section class="card mt-3" aria-labelledby="budgeting-next-title">
+      <h2 id="budgeting-next-title" style="font-size:1.15rem;margin-bottom:.5rem;">Make a plan for what you earn</h2>
+      <p class="text-sm text-muted" style="margin-bottom:.75rem;">Use the Budgeting in Everyday Life bundle to plan bills, track spending and build an emergency fund.</p>
+      <a class="btn btn-ghost" id="home-budgeting-bundle" href="guides/#bundles-section">Explore the paid Budgeting Bundle</a>
+    </section>
+
     <!-- How It Works -->
     <div class="section mt-4">
       <h2 class="mb-3" style="text-align:center;">How It Works</h2>
@@ -374,6 +380,16 @@
   function hideError() {
     elError.style.display = 'none';
   }
+
+  /* Measure this link without including calculator inputs. */
+  document.getElementById('home-budgeting-bundle').addEventListener('click', function () {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'select_content', {
+        content_type: 'guide_bundle_link',
+        item_id: 'budgeting_bundle'
+      });
+    }
+  });
 
   /* ── Bind buttons ── */
   elStart.addEventListener('click', start);
