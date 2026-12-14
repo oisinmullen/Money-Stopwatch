@@ -15,15 +15,15 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <meta name="description" content="Browse MoneyStopwatch’s three paid bundles for budgeting, money habits and interview preparation, plus free pay and career resources.">
+  <meta name="description" content="Premium financial guides from MoneyStopwatch. Step-by-step playbooks for overtime tax deductions, salary negotiation, and budgeting.">
   <meta property="og:title" content="Money Guides — Premium Financial Guides | MoneyStopwatch">
-  <meta property="og:description" content="Browse MoneyStopwatch’s three paid bundles for budgeting, money habits and interview preparation, plus free pay and career resources.">
+  <meta property="og:description" content="Premium financial guides from MoneyStopwatch. Step-by-step playbooks for overtime tax deductions, salary negotiation, and budgeting.">
   <meta property="og:url" content="https://moneystopwatch.com/guides/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://moneystopwatch.com/assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Money Guides — Premium Financial Guides | MoneyStopwatch">
-  <meta name="twitter:description" content="Browse MoneyStopwatch’s three paid bundles for budgeting, money habits and interview preparation, plus free pay and career resources.">
+  <meta name="twitter:description" content="Premium financial guides from MoneyStopwatch. Step-by-step playbooks for overtime tax deductions, salary negotiation, and budgeting.">
   <link rel="canonical" href="https://moneystopwatch.com/guides/">
   <link rel="stylesheet" href="../css/style.css">
   <style>
@@ -40,20 +40,6 @@
       border-top: 1px solid #2a2a2a;
       margin: 2.5rem 0;
     }
-
-    .guide-start {
-      margin: 0 0 1.5rem;
-      padding: 1rem 1.25rem;
-      border: 1px solid #2a2a2a;
-      border-radius: 12px;
-      background: #1a1a1a;
-    }
-    .guide-start p { color: #c5cad2; margin: 0 0 .65rem; }
-    .guide-start p:last-child { margin-bottom: 0; }
-    .guide-start a { color: #6ee7b7; text-decoration: underline; text-underline-offset: .2em; }
-    .guide-start a:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 3px; }
-    .guide-date, .guide-availability { color: #b5bbc5; font-size: .85rem; }
-    .bundle-card[id] { scroll-margin-top: 6rem; }
 
     /* Premium Bundle Cards */
     .bundles-grid {
@@ -284,6 +270,31 @@
       gap: 1rem;
       margin-top: .5rem;
     }
+    .guide-card-price {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #10b981;
+    }
+    .guide-card-btn {
+      display: inline-block;
+      background: #10b981;
+      color: #000;
+      border: none;
+      border-radius: 7px;
+      padding: .5rem 1rem;
+      font-size: .82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: opacity .15s;
+    }
+    .guide-card-btn:hover { opacity: .87; }
+    .guide-card-btn.disabled {
+      opacity: .5;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -295,23 +306,15 @@
 
     <div class="page-hero">
       <h1>Money <span class="hero-accent">Guides</span></h1>
-      <p>Practical resources for building a budget, improving your money habits, or preparing for an interview.</p>
-      <p class="guide-date">Catalogue updated <time datetime="2026-12-14">14 December 2026</time></p>
+      <p>Premium step-by-step guides to help you keep more of what you earn.</p>
     </div>
-
-    <nav class="guide-start" aria-label="Choose a guide">
-      <p><strong>Building a budget?</strong> <a href="#budgeting-bundle">Start with Budgeting in Everyday Life</a> for monthly budgeting and emergency fund resources.</p>
-      <p><strong>Working on money habits?</strong> <a href="#money-habits-bundle">Explore Smart Money Habits</a> for savings routines and debt-planning resources.</p>
-      <p><strong>Preparing for an interview?</strong> <a href="#interview-success">See the Interview Success Blueprint</a> for preparation and confidence checklists.</p>
-      <p><strong>Start free:</strong> Read <a href="/how-to-ask-for-a-raise.html">How to Ask for a Raise</a> or use the <a href="/pay-raise-calculator.html">Pay Raise Calculator</a>.</p>
-    </nav>
 
     <!-- Premium Bundles -->
     <div id="bundles-section">
-      <div class="section-label">PREMIUM BUNDLES · AVAILABLE NOW</div>
+      <div class="section-label">PREMIUM BUNDLES</div>
       <div class="bundles-grid">
 
-        <div class="bundle-card" id="budgeting-bundle">
+        <div class="bundle-card">
           <div class="bundle-cover"><img src="/assets/guides/Budgeting In Everyday Life.png" alt="Budgeting in Everyday Life"></div>
           <div class="bundle-body">
             <div class="bundle-title">Budgeting in Everyday Life</div>
@@ -321,7 +324,7 @@
           </div>
         </div>
 
-        <div class="bundle-card" id="money-habits-bundle">
+        <div class="bundle-card">
           <div class="bundle-cover"><img src="/assets/guides/Smart Money Habits.png" alt="Smart Money Habits"></div>
           <div class="bundle-body">
             <div class="bundle-title">Smart Money Habits</div>
@@ -363,50 +366,48 @@
 
     <hr class="section-divider">
 
-    <p class="guide-availability">The resources below aren’t sold individually here. The three bundles above are available now.</p>
-
     <!-- BUDGETING -->
     <div class="section-label">BUDGETING</div>
     <div class="guides-grid">
       <div class="guide-card">
         <div class="guide-card-cat">GUIDE</div>
         <div class="guide-card-title">Budgeting in Everyday Life</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">GUIDE</div>
         <div class="guide-card-title">The Emergency Fund Builder</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">GUIDE</div>
         <div class="guide-card-title">Monthly Budget Maintenance</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">CHECKLIST</div>
         <div class="guide-card-title">Emergency Fund Building</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">CHECKLIST</div>
         <div class="guide-card-title">Monthly Budget Framework</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">PROMPT PACK</div>
         <div class="guide-card-title">Personal Finance Mastery</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">AUDIO</div>
         <div class="guide-card-title">The Resilient Wallet</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">MINI-COURSE</div>
         <div class="guide-card-title">Take Control of Your Finances</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
     </div>
 
@@ -418,32 +419,32 @@
       <div class="guide-card">
         <div class="guide-card-cat">BOOK</div>
         <div class="guide-card-title">Smart Money Habits</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">GUIDE</div>
         <div class="guide-card-title">The Multi-Bucket Savings System</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">GUIDE</div>
         <div class="guide-card-title">The 90-Day Debt Elimination Plan</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">CHECKLIST</div>
         <div class="guide-card-title">Investment Portfolio Building</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">CHECKLIST</div>
         <div class="guide-card-title">Strategic Debt Elimination</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">MINI-COURSE</div>
         <div class="guide-card-title">Smart Money Moves</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
     </div>
 
@@ -455,32 +456,32 @@
       <div class="guide-card">
         <div class="guide-card-cat">BOOK</div>
         <div class="guide-card-title">Interview Success Blueprint</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">GUIDE</div>
         <div class="guide-card-title">Professional Story Library Creator</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">GUIDE</div>
         <div class="guide-card-title">Pre-Interview Confidence Protocol</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">CHECKLIST</div>
         <div class="guide-card-title">Pre-Interview Preparation</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">CHECKLIST</div>
         <div class="guide-card-title">Confident Non-Verbal Communication</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$5</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
       <div class="guide-card">
         <div class="guide-card-cat">MINI-COURSE</div>
         <div class="guide-card-title">Stand Out and Get Hired</div>
-        <div class="guide-card-footer"><span class="guide-availability">Not sold individually</span></div>
+        <div class="guide-card-footer"><span class="guide-card-price">$7</span><a href="#" class="guide-card-btn">Get This Guide</a></div>
       </div>
     </div>
 
