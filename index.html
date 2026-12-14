@@ -81,7 +81,7 @@
         </div>
         <div class="form-group" id="hours-per-week-group">
           <label for="hours-per-week">Hours Per Week</label>
-          <input type="number" id="hours-per-week" value="40" min="1" max="168" step="1">
+          <input type="number" id="hours-per-week" value="40" min="1" max="168" step="any">
         </div>
       </div>
       <div class="button-row">
@@ -89,7 +89,7 @@
         <button class="btn btn-ghost btn-lg" id="btn-pause" disabled>⏸ Pause</button>
         <button class="btn btn-danger btn-lg" id="btn-reset" disabled>↺ Reset</button>
       </div>
-      <p id="setup-error" class="text-sm" style="color:var(--red);margin-top:.6rem;display:none;"></p>
+      <p id="setup-error" role="alert" class="text-sm" style="color:var(--red);margin-top:.6rem;display:none;"></p>
     </div>
 
     <!-- Counter display -->
@@ -135,6 +135,7 @@
           <div class="stat-value" style="color:var(--accent);" id="stat-yr">—</div>
         </div>
       </div>
+      <p class="text-sm text-muted" style="margin-top:.75rem;">Estimates are before deductions and use 52 working weeks per year. Per-second rates are for time worked, not every second of the year.</p>
     </div>
 
     <!-- How It Works -->
@@ -242,29 +243,39 @@
   var elError    = document.getElementById('setup-error');
   var elStats    = document.getElementById('stats-card');
   var elPayType  = document.getElementById('pay-type');
-  var elHoursGrp = document.getElementById('hours-per-week-group');
+  var elRate     = document.getElementById('pay-rate');
+  var elHours    = document.getElementById('hours-per-week');
 
-  /* ── Pay type toggle ── */
-  elPayType.addEventListener('change', function () {
-    elHoursGrp.style.display = this.value === 'annual' ? 'flex' : 'flex';
-  });
-
-  /* ── Compute per-second rate ── */
-  function computeRate() {
-    var type    = document.getElementById('pay-type').value;
-    var rate    = parseFloat(document.getElementById('pay-rate').value) || 0;
-    var hpw     = parseFloat(document.getElementById('hours-per-week').value) || 40;
-    currency    = document.getElementById('currency').value;
-
-    if (rate <= 0) return 0;
-
-    var perYear;
-    if (type === 'hourly') {
-      perYear = rate * hpw * 52;
-    } else {
-      perYear = rate;
+  /* ── Validate and calculate earnings ── */
+  function readPay() {
+    var rate = elRate.valueAsNumber;
+    if (!Number.isFinite(rate) || rate <= 0) {
+      showError('Enter a pay rate greater than zero.');
+      elRate.focus();
+      return null;
     }
-    return perYear / (hpw * 52 * 3600);
+
+    var hours = elHours.valueAsNumber;
+    if (!Number.isFinite(hours) || hours < 1 || hours > 168) {
+      showError('Enter between 1 and 168 working hours per week.');
+      elHours.focus();
+      return null;
+    }
+
+    var hourly = elPayType.value === 'hourly';
+    var annual = hourly ? rate * hours * 52 : rate;
+    if (!Number.isFinite(annual)) {
+      showError('Enter a smaller pay rate.');
+      elRate.focus();
+      return null;
+    }
+
+    return {
+      hourly: hourly ? rate : rate / (hours * 52),
+      weekly: hourly ? rate * hours : annual / 52,
+      annual: annual,
+      currency: document.getElementById('currency').value
+    };
   }
 
   /* ── Tick ── */
@@ -280,11 +291,11 @@
 
   /* ── Start ── */
   function start() {
-    ratePerSecond = computeRate();
-    if (ratePerSecond <= 0) {
-      showError('Please enter a valid pay rate greater than 0.');
-      return;
-    }
+    if (running) return;
+    var pay = readPay();
+    if (!pay) return;
+    currency = pay.currency;
+    ratePerSecond = pay.hourly / 3600;
     hideError();
     running  = true;
     lastTick = Date.now();
@@ -294,7 +305,7 @@
     elPause.disabled = false;
     elReset.disabled = false;
     setBadge('running');
-    showStats();
+    showStats(pay);
   }
 
   /* ── Pause ── */
@@ -324,6 +335,7 @@
     elReset.disabled = true;
     setBadge('idle');
     elStats.style.display = 'none';
+    hideError();
   }
 
   /* ── Badge state ── */
@@ -342,16 +354,15 @@
   }
 
   /* ── Stats ── */
-  function showStats() {
-    var r = computeRate();
+  function showStats(pay) {
+    var r = ratePerSecond;
     var fmt = function (v) { return MS.formatCurrency(v, currency); };
     document.getElementById('stat-sec').textContent = fmt(r);
     document.getElementById('stat-min').textContent = fmt(r * 60);
     document.getElementById('stat-hr').textContent  = fmt(r * 3600);
     document.getElementById('stat-day').textContent = fmt(r * 3600 * 8);
-    var hpw = parseFloat(document.getElementById('hours-per-week').value) || 40;
-    document.getElementById('stat-wk').textContent  = fmt(r * 3600 * hpw);
-    document.getElementById('stat-yr').textContent  = fmt(r * 3600 * hpw * 52);
+    document.getElementById('stat-wk').textContent  = fmt(pay.weekly);
+    document.getElementById('stat-yr').textContent  = fmt(pay.annual);
     elStats.style.display = 'block';
   }
 
@@ -371,7 +382,7 @@
 
   /* ── Keyboard shortcut: Space = start/pause ── */
   document.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.defaultPrevented || (e.target.closest && e.target.closest('input, select, textarea, button, a, [contenteditable], [role="button"]'))) return;
     if (e.code === 'Space') {
       e.preventDefault();
       if (!running && !elStart.disabled) start();
