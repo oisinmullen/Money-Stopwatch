@@ -146,12 +146,12 @@
       <div class="msw-email-sub">Enter your email and we’ll send you the PDF. We use Brevo to save and fulfil checklist requests, not to sign you up for marketing.</div>
     </div>
     <div class="msw-email-form-wrap">
-      <form class="msw-email-form" id="msw-email-form" method="post" action="https://452cdaf0.sibforms.com/serve/MUIFAEUG1unl2689Vs_dqFSZPQ1n6hlZEF2DSg6rpTRX0Ob2hUBEao0iXgBYGCZPolB4QXpK6k_DGeLS4WwI7phAvmjHnwEauGfmw3BHlQIU8HvCRHRXhrz4b3CKgeroOaLtMGuGLfjRyyzkW4tw7EUvY3D0yormwAMtntvmCOR5_tKThgytdHNTY7fH_rmWJ1ynbNdaKKeeKR8r8g==">
+      <form class="msw-email-form" id="msw-email-form" method="dialog" data-endpoint="https://452cdaf0.sibforms.com/serve/MUIFAEUG1unl2689Vs_dqFSZPQ1n6hlZEF2DSg6rpTRX0Ob2hUBEao0iXgBYGCZPolB4QXpK6k_DGeLS4WwI7phAvmjHnwEauGfmw3BHlQIU8HvCRHRXhrz4b3CKgeroOaLtMGuGLfjRyyzkW4tw7EUvY3D0yormwAMtntvmCOR5_tKThgytdHNTY7fH_rmWJ1ynbNdaKKeeKR8r8g==">
         <label class="msw-email-label" for="msw-checklist-address">Email address</label>
-        <input type="email" name="EMAIL" id="msw-checklist-address" class="msw-email-input" placeholder="your@email.com" autocomplete="email" maxlength="254" required>
+        <input type="email" id="msw-checklist-address" class="msw-email-input" placeholder="your@email.com" autocomplete="email" maxlength="254" required>
         <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
         <input type="hidden" name="locale" value="en">
-        <button type="submit" class="msw-email-btn">Send Me the Checklist</button>
+        <button type="submit" class="msw-email-btn" disabled>Send Me the Checklist</button>
       </form>
       <p class="msw-email-status" id="msw-email-status" role="status" aria-atomic="true"></p>
     </div>
@@ -189,7 +189,7 @@
     var status = document.getElementById('msw-email-status');
     if (!form || !status) return;
     var button = form.querySelector('button[type="submit"]');
-    var email = form.elements.namedItem('EMAIL');
+    var email = document.getElementById('msw-checklist-address');
     var pending = false;
     var submitted = false;
 
@@ -199,6 +199,7 @@
 
       pending = true;
       var body = new URLSearchParams(new FormData(form));
+      body.set('EMAIL', email.value);
       var controller = new AbortController();
       var timeout = setTimeout(function () { controller.abort(); }, 12000);
       email.readOnly = true;
@@ -208,7 +209,7 @@
       status.textContent = 'Sending your request…';
 
       try {
-        var response = await fetch(form.action, {
+        var response = await fetch(form.dataset.endpoint, {
           method: 'POST',
           headers: { Accept: 'application/json' },
           body: body,
@@ -233,6 +234,7 @@
         pending = false;
       }
     });
+    button.disabled = false;
   }
 
   /* ── Build Footer ─────────────────────── */
