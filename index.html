@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Use this free money timer to estimate gross earnings in real time. Enter your hourly pay or annual salary, then start the stopwatch while you work.">
   <link rel="canonical" href="https://moneystopwatch.com/">
   <link rel="stylesheet" href="css/style.css">
+  <style>#hours-per-week-group[hidden] { display: none; }</style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -48,7 +49,7 @@
     <!-- Page hero -->
     <div class="page-hero">
       <h1>Real-Time <span class="hero-accent">Earnings</span> Calculator</h1>
-      <p>Start the free cash clock to see your estimated earnings add up as you work. Enter your hourly pay or annual salary and working hours. The timer shows gross pay before tax and deductions.</p>
+      <p>Start the free cash clock to see your estimated earnings add up as you work. Enter your hourly pay, or enter your annual salary and weekly hours. The timer shows gross pay before tax and deductions.</p>
     </div>
 
     <!-- Setup card -->
@@ -79,9 +80,9 @@
             <option value="MXN">MXN — Mexican Peso</option>
           </select>
         </div>
-        <div class="form-group" id="hours-per-week-group">
+        <div class="form-group" id="hours-per-week-group" hidden>
           <label for="hours-per-week">Hours Per Week</label>
-          <input type="number" id="hours-per-week" value="40" min="1" max="168" step="any">
+          <input type="number" id="hours-per-week" value="40" disabled min="1" max="168" step="any">
         </div>
       </div>
       <div class="button-row">
@@ -135,7 +136,7 @@
           <div class="stat-value" style="color:var(--accent);" id="stat-yr">—</div>
         </div>
       </div>
-      <p class="text-sm text-muted" style="margin-top:.75rem;">Estimates are before deductions and use 52 working weeks per year. Per-second rates are for time worked, not every second of the year.</p>
+      <p class="text-sm text-muted" style="margin-top:.75rem;">Estimates are before deductions and use 52 working weeks per year. Weekly and yearly estimates in Hourly mode assume 40 hours per week. Per-second rates are for time worked, not every second of the year.</p>
     </div>
 
     <section class="card mt-3" aria-labelledby="budgeting-next-title">
@@ -151,7 +152,7 @@
         <div class="step-card">
           <div class="step-number">1</div>
           <h3>Enter Your Pay</h3>
-          <p>Type in your hourly rate or annual salary and your hours per week.</p>
+          <p>Enter your hourly rate. If you choose Annual Salary, also enter your hours per week.</p>
         </div>
         <div class="step-card">
           <div class="step-number">2</div>
@@ -251,6 +252,15 @@
   var elPayType  = document.getElementById('pay-type');
   var elRate     = document.getElementById('pay-rate');
   var elHours    = document.getElementById('hours-per-week');
+  var elHoursGroup = document.getElementById('hours-per-week-group');
+  var DEFAULT_HOURLY_WEEK = 40;
+
+  function syncPayType() {
+    var useWeeklyHours = elPayType.value === 'annual';
+    elHoursGroup.hidden = !useWeeklyHours;
+    elHours.disabled = !useWeeklyHours;
+    hideError();
+  }
 
   /* ── Validate and calculate earnings ── */
   function readPay() {
@@ -261,14 +271,14 @@
       return null;
     }
 
-    var hours = elHours.valueAsNumber;
+    var hourly = elPayType.value === 'hourly';
+    var hours = hourly ? DEFAULT_HOURLY_WEEK : elHours.valueAsNumber;
     if (!Number.isFinite(hours) || hours < 1 || hours > 168) {
       showError('Enter between 1 and 168 working hours per week.');
       elHours.focus();
       return null;
     }
 
-    var hourly = elPayType.value === 'hourly';
     var annual = hourly ? rate * hours * 52 : rate;
     if (!Number.isFinite(annual)) {
       showError('Enter a smaller pay rate.');
@@ -391,7 +401,9 @@
     }
   });
 
-  /* ── Bind buttons ── */
+  /* ── Bind inputs and buttons ── */
+  elPayType.addEventListener('change', syncPayType);
+  syncPayType();
   elStart.addEventListener('click', start);
   elPause.addEventListener('click', pause);
   elReset.addEventListener('click', reset);
