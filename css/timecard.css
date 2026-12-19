@@ -1,0 +1,86 @@
+/* The Timecard: shared brand layer. Keep page layouts and calculator logic in their existing files. */
+@font-face{font-family:Barlow;src:url(../assets/timecard/barlow.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Archivo;src:url(../assets/timecard/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Meter;src:url(../assets/timecard/meter.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:Meter;src:url(../assets/timecard/meter-ext.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+20AD-20C0}
+:root {
+  color-scheme: light;
+  --canvas:#f0f0e4; --ink:#16392a; --stock:#f6eccb; --rule:#98a79a;
+  --orange:#fb714a; --orange-ink:#973316; --work:#1c5039;
+  --sans:Archivo,Arial,sans-serif; --meter:Meter,ui-monospace,monospace;
+  --bg:var(--canvas); --bg2:#f7f5ea; --bg3:#e6ecdf; --border:var(--rule);
+  --accent:#226047; --accent2:#184a34; --accent-dim:#315d47;
+  --text:#233b30; --white:var(--ink); --muted:#3e594c; --muted2:#4f6257;
+  --red:#96371c; --yellow:#8b451d; --radius:3px; --radius-lg:4px;
+  --shadow:0 2px 0 #16392a20;
+}
+body{font-family:var(--sans)}
+h1,.page-hero h1{font:800 clamp(2.65rem,6.3vw,5.5rem)/.94 Barlow,"Arial Narrow",sans-serif;letter-spacing:-.026em}
+h2,h3,h4{font-weight:760;letter-spacing:-.026em}
+.page-hero{border-bottom:1px solid var(--rule);margin-bottom:1.45rem}
+.page-hero p{color:var(--muted)}
+.page-hero .hero-accent{color:inherit}
+.main-content :where(.article-body,.guide-card-desc,.feed-card-excerpt) a{text-decoration:underline;text-underline-offset:.17em}
+a:hover{color:var(--accent2)}
+:focus-visible{outline:3px solid var(--orange-ink);outline-offset:3px}
+.site-header{background:var(--canvas);backdrop-filter:none}
+.site-header .container{border-bottom:1px solid var(--rule)}
+.site-header{border-bottom:0}
+.site-header .logo,.site-footer .logo{color:var(--ink);font-weight:850;font-size:1.18rem;line-height:.88;letter-spacing:-.055em}
+.msw-wordmark span{display:block}
+.site-nav > a,.nav-dropdown-trigger,.nav-toggle{border-radius:3px}
+.nav-dropdown-item:hover{background:var(--bg2)}
+.site-footer{background:#e4eadb}
+.site-footer h4{letter-spacing:0}
+.card,.tool-card,.step-card,.stat-card,.email-template,.feed-card,.featured-card,.bundle-card,.guide-card,.context-stat,.compare-box{border-radius:var(--radius-lg);box-shadow:none}
+.calculator-card{border-top:3px solid var(--work);background:var(--bg2)}
+.card--green-border,.tool-card:hover,.featured-card:hover{border-color:var(--accent)}
+:where(.input-label,.input-prefix,.input-unit,.stat-label,.result-label,.result-timer,.feed-card-meta,.section-label,.featured-label,.celeb-section-label){color:var(--muted)}
+.input-field,.form-group input,.form-group select{border-radius:3px;background:var(--bg2);color:var(--ink)}
+.input-field:focus,.form-group :is(input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.form-group input::placeholder,.input-field::placeholder{color:var(--muted2);opacity:1}
+.btn-primary,.btn-primary:hover,.bundle-btn,.guide-card-btn{color:#281912;background:var(--orange);border:1px solid #281912;border-radius:2px;box-shadow:2px 3px 0 #281912;font-weight:760}
+.btn-primary:hover,.bundle-btn:hover,.guide-card-btn:hover{background:#ff906e;color:#281912;opacity:1}
+.btn-primary:active,.bundle-btn:active,.guide-card-btn:active{transform:translate(2px,3px);box-shadow:none}
+.btn-ghost,.btn-secondary{background:var(--bg2);color:var(--ink);border-color:var(--border);border-radius:2px}
+.btn-ghost:hover,.btn-secondary:hover,.faq-question:hover{background:var(--bg3);color:var(--ink)}
+.btn-danger:hover{background:#fbe5da;color:#75240e}
+.btn:disabled,.guide-card-btn.disabled{box-shadow:none;transform:none}
+.step-number,.price-tag,.wc-vs span{background:var(--work);color:var(--canvas)}
+.counter-display,.result-display{background:var(--stock);border:1px solid var(--rule);border-top:3px solid var(--work);border-radius:4px}
+:where(.counter-value,.stat-value,.result-amount,.musk-counter,.your-counter-val,.row-value,.bundle-price,.guide-card-price){font-family:var(--meter);font-variant-numeric:tabular-nums}
+.stat-value{overflow-wrap:anywhere}
+.cta-box{background:var(--bg3);border-color:var(--rule);border-radius:4px}
+.badge-blue{color:#274a78;background:#e9ecf7}
+.badge-green{color:var(--accent2)}
+.featured-card,.feed-card.featured{background:var(--bg3);border-left-color:var(--accent)}
+.featured-label,.section-label,.celeb-section-label,.bundle-desc,.guide-card-desc{color:var(--muted)}
+.section-divider,.feed-divider,.celeb-divider{border-color:var(--rule)}
+.bundle-card,.guide-card,.celeb-card{background:var(--bg2);border-color:var(--rule);border-radius:4px}
+.bundle-card{border-top:3px solid var(--work)}
+.bundle-title,.guide-card-title,.celeb-name{color:var(--ink)}
+.bundle-cover-placeholder{background:var(--stock);color:var(--muted)}
+.bundle-badge,.bundle-price,.musk-label{color:var(--orange-ink)}
+.guide-card-cat,.guide-card-price,.celeb-sub-label{color:var(--accent)}
+.musk-hero{background:var(--stock);border-color:var(--rule);border-radius:4px;border-top:3px solid var(--work)}
+.musk-counter{color:var(--ink)}
+#paycheck-rate-notice{background:#faedcc;border:1px solid #ae7948;border-left:4px solid #8b451d}
+@media(max-width:768px){.nav-toggle{min-height:44px}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}
+}
+
+/* Print-like hierarchy on inner pages; leave the main Timecard composition alone. */
+.main-content:not(.timecard-home){padding-top:clamp(1rem,3vw,2.25rem)}
+.page-hero{text-align:left;padding:1.2rem 0 1.45rem}
+.page-hero p{margin-left:0}
+.input-label,.input-prefix,.input-unit,.stat-label,.result-label,.result-timer{color:var(--muted)}
+.card[id$="-results"],.card[id^="results-"]{background:var(--stock);border-top:3px solid var(--work)}
+.card[id$="-results"] .stat-card,.card[id^="results-"] .stat-card{background:var(--bg2)}
+.bundle-cover img{box-shadow:2px 3px 0 #16392a28;border-radius:3px}
+@media(max-width:640px){
+  .page-hero{padding:.75rem 0 1.1rem}
+  .page-hero p{font-size:1rem}
+  .calculator-card{padding:1.15rem}
+}

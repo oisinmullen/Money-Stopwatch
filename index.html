@@ -26,7 +26,6 @@
   <meta name="twitter:description" content="Use this free money timer to estimate gross earnings in real time. Enter your hourly pay or annual salary, then start the stopwatch while you work.">
   <link rel="canonical" href="https://moneystopwatch.com/">
   <link rel="stylesheet" href="css/style.css">
-  <style>#hours-per-week-group[hidden] { display: none; }</style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -38,75 +37,64 @@
     "operatingSystem": "Any"
   }
   </script>
+  <link rel="stylesheet" href="css/timecard.css?v=1">
+  <link rel="stylesheet" href="css/timecard-home.css?v=1">
 </head>
 <body>
 
 <div id="site-header-slot"></div>
 
-<main class="main-content">
+<main class="main-content timecard-home">
   <div class="container">
 
-    <!-- Page hero -->
-    <div class="page-hero">
-      <h1>Real-Time <span class="hero-accent">Earnings</span> Calculator</h1>
-      <p>Start the free cash clock to see your estimated earnings add up as you work. Enter your hourly pay, or enter your annual salary and weekly hours. The timer shows gross pay before tax and deductions.</p>
+  <div class="hero">
+    <div class="intro">
+       <p class="eyebrow">THE LIVE EARNINGS STOPWATCH</p>
+       <h1>Watch your<br> pay add up.</h1>
+       <p class="lede">Enter your rate, hit Start, and see what you earn as you work.</p>
     </div>
-
-    <!-- Setup card -->
-    <div class="card calculator-card" id="setup-card">
-      <h2 style="font-size:1.15rem;margin-bottom:1.25rem;">Configure Your Pay</h2>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="pay-type">Pay Type</label>
-          <select id="pay-type">
-            <option value="hourly">Hourly</option>
-            <option value="annual">Annual Salary</option>
-          </select>
+    <section class="press" aria-label="Live earnings timecard">
+      <div class="press-body" aria-hidden="true">
+        <svg viewBox="0 0 500 360" preserveAspectRatio="none"><defs><pattern id="screen" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M.5 0v7" stroke="#b7d9be" stroke-opacity=".13" fill="none"/></pattern></defs><path d="M0 0h500v360H0z" fill="url(#screen)"/></svg>
+      </div>
+      <div class="press-top"><span>THE TIMECARD</span><span>LIVE EARNINGS</span></div>
+      <div class="feed">
+        <div class="slot" aria-hidden="true"></div>
+        <div class="ticket">
+          <div class="ticket-main">
+            <div class="ticket-kicker"><span>ESTIMATED GROSS PAY</span><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M2 4h44v14a6 6 0 0 0 0 12v14H2V30a6 6 0 0 0 0-12z"/><path fill="var(--stock)" d="M11 33V16h4l9 9 9-9h4v17h-5V23l-8 8-8-8v10z"/></svg></div>
+            <output id="earnings" aria-label="Estimated earnings" aria-live="off">$0.00</output>
+            <div class="ticket-rule"></div>
+            <div class="reading"><span>TIME WORKED</span><time id="elapsed" datetime="PT0S" aria-live="off">00:00:00</time></div>
+            <div class="minute-rule" aria-hidden="true"></div>
+          </div>
+          <div class="ticket-stub"><span id="stamp" role="status">READY</span></div>
         </div>
-        <div class="form-group">
-          <label for="pay-rate">Pay Rate</label>
-          <input type="number" id="pay-rate" placeholder="e.g. 25.00" min="0" step="0.01">
+      </div>
+      <p class="press-foot">Before tax and deductions</p>
+    </section>
+    <form class="setup" novalidate>
+      <div class="fields">
+        <div class="rate-field">
+          <label id="rate-label" for="rate">Hourly rate</label>
+          <div class="rate-unit"><input type="text" id="rate" inputmode="decimal" autocomplete="off" maxlength="14" placeholder="25.00" aria-describedby="error"><span id="unit">/ hr</span></div>
         </div>
-        <div class="form-group">
+        <div class="currency-field">
           <label for="currency">Currency</label>
-          <select id="currency">
-            <option value="USD">USD — US Dollar</option>
-            <option value="EUR">EUR — Euro</option>
-            <option value="GBP">GBP — British Pound</option>
-            <option value="CAD">CAD — Canadian Dollar</option>
-            <option value="AUD">AUD — Australian Dollar</option>
-            <option value="JPY">JPY — Japanese Yen</option>
-            <option value="INR">INR — Indian Rupee</option>
-            <option value="MXN">MXN — Mexican Peso</option>
-          </select>
-        </div>
-        <div class="form-group" id="hours-per-week-group" hidden>
-          <label for="hours-per-week">Hours Per Week</label>
-          <input type="number" id="hours-per-week" value="40" disabled min="1" max="168" step="any">
+          <select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option><option>JPY</option><option>INR</option><option>MXN</option></select>
         </div>
       </div>
-      <div class="button-row">
-        <button class="btn btn-primary btn-lg" id="btn-start">▶ Start</button>
-        <button class="btn btn-ghost btn-lg" id="btn-pause" disabled>⏸ Pause</button>
-        <button class="btn btn-danger btn-lg" id="btn-reset" disabled>↺ Reset</button>
+      <div class="hours-row" hidden><label for="hours">Weekly working hours</label><input id="hours" type="number" inputmode="decimal" min="1" max="168" step="any" value="40" aria-describedby="error"></div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="engage" type="submit"><span id="primary">Start timer</span><span class="signal" aria-hidden="true"></span></button>
+        <button type="button" class="reset" disabled>Reset</button>
       </div>
-      <p id="setup-error" role="alert" class="text-sm" style="color:var(--red);margin-top:.6rem;display:none;"></p>
-    </div>
-
-    <!-- Counter display -->
-    <div class="counter-display mt-3" id="counter-display">
-      <div class="counter-value" id="counter-value">$0.00</div>
-      <div class="counter-label">Total Earned</div>
-      <div class="counter-time" id="counter-time">0m 00s elapsed</div>
-      <div id="status-badge" class="status-badge idle">
-        <span class="pulse" id="pulse-dot"></span>
-        <span id="status-text">Idle — enter your rate above</span>
+      <div class="configline">
+        <button type="button" class="mode" aria-pressed="false">Use annual salary</button><span class="lock" hidden>Reset to change the rate.</span>
       </div>
-    </div>
-
-    <!-- Stats row -->
-    <div class="form-grid mt-3" id="stats-row" style="display:none!important">
-    </div>
+    </form>
+  </div>
 
     <div class="card mt-3" id="stats-card" style="display:none;">
       <h3 style="margin-bottom:1rem;font-size:1rem;">Earnings Breakdown</h3>
@@ -224,200 +212,7 @@
 
 <div id="site-footer-slot"></div>
 
-<script src="js/components.js?v=20261214-checklist-2"></script>
-<script>
-(function () {
-  'use strict';
-
-  /* ── State ── */
-  var ratePerSecond = 0;
-  var totalEarned   = 0;
-  var elapsedSec    = 0;
-  var timerID       = null;
-  var lastTick      = null;
-  var running       = false;
-  var currency      = 'USD';
-
-  /* ── DOM refs ── */
-  var elValue    = document.getElementById('counter-value');
-  var elTime     = document.getElementById('counter-time');
-  var elBadge    = document.getElementById('status-badge');
-  var elStatus   = document.getElementById('status-text');
-  var elPulse    = document.getElementById('pulse-dot');
-  var elStart    = document.getElementById('btn-start');
-  var elPause    = document.getElementById('btn-pause');
-  var elReset    = document.getElementById('btn-reset');
-  var elError    = document.getElementById('setup-error');
-  var elStats    = document.getElementById('stats-card');
-  var elPayType  = document.getElementById('pay-type');
-  var elRate     = document.getElementById('pay-rate');
-  var elHours    = document.getElementById('hours-per-week');
-  var elHoursGroup = document.getElementById('hours-per-week-group');
-  var DEFAULT_HOURLY_WEEK = 40;
-
-  function syncPayType() {
-    var useWeeklyHours = elPayType.value === 'annual';
-    elHoursGroup.hidden = !useWeeklyHours;
-    elHours.disabled = !useWeeklyHours;
-    hideError();
-  }
-
-  /* ── Validate and calculate earnings ── */
-  function readPay() {
-    var rate = elRate.valueAsNumber;
-    if (!Number.isFinite(rate) || rate <= 0) {
-      showError('Enter a pay rate greater than zero.');
-      elRate.focus();
-      return null;
-    }
-
-    var hourly = elPayType.value === 'hourly';
-    var hours = hourly ? DEFAULT_HOURLY_WEEK : elHours.valueAsNumber;
-    if (!Number.isFinite(hours) || hours < 1 || hours > 168) {
-      showError('Enter between 1 and 168 working hours per week.');
-      elHours.focus();
-      return null;
-    }
-
-    var annual = hourly ? rate * hours * 52 : rate;
-    if (!Number.isFinite(annual)) {
-      showError('Enter a smaller pay rate.');
-      elRate.focus();
-      return null;
-    }
-
-    return {
-      hourly: hourly ? rate : rate / (hours * 52),
-      weekly: hourly ? rate * hours : annual / 52,
-      annual: annual,
-      currency: document.getElementById('currency').value
-    };
-  }
-
-  /* ── Tick ── */
-  function tick() {
-    var now  = Date.now();
-    var dt   = (now - lastTick) / 1000;
-    lastTick = now;
-    totalEarned += ratePerSecond * dt;
-    elapsedSec  += dt;
-    elValue.textContent = MS.formatCurrency(totalEarned, currency);
-    elTime.textContent  = MS.formatTime(elapsedSec) + ' elapsed';
-  }
-
-  /* ── Start ── */
-  function start() {
-    if (running) return;
-    var pay = readPay();
-    if (!pay) return;
-    currency = pay.currency;
-    ratePerSecond = pay.hourly / 3600;
-    hideError();
-    running  = true;
-    lastTick = Date.now();
-    timerID  = setInterval(tick, 50);
-
-    elStart.disabled = true;
-    elPause.disabled = false;
-    elReset.disabled = false;
-    setBadge('running');
-    showStats(pay);
-  }
-
-  /* ── Pause ── */
-  function pause() {
-    if (!running) return;
-    running = false;
-    clearInterval(timerID);
-    timerID = null;
-    elStart.disabled = false;
-    elStart.textContent = '▶ Resume';
-    elPause.disabled = true;
-    setBadge('paused');
-  }
-
-  /* ── Reset ── */
-  function reset() {
-    running     = false;
-    totalEarned = 0;
-    elapsedSec  = 0;
-    clearInterval(timerID);
-    timerID = null;
-    elValue.textContent = MS.formatCurrency(0, currency);
-    elTime.textContent  = '0m 00s elapsed';
-    elStart.disabled = false;
-    elStart.textContent = '▶ Start';
-    elPause.disabled = true;
-    elReset.disabled = true;
-    setBadge('idle');
-    elStats.style.display = 'none';
-    hideError();
-  }
-
-  /* ── Badge state ── */
-  function setBadge(state) {
-    elBadge.className = 'status-badge ' + state;
-    if (state === 'running') {
-      elStatus.textContent = 'Running';
-      elPulse.style.display = 'block';
-    } else if (state === 'paused') {
-      elStatus.textContent = 'Paused';
-      elPulse.style.display = 'none';
-    } else {
-      elStatus.textContent = 'Idle — enter your rate above';
-      elPulse.style.display = 'block';
-    }
-  }
-
-  /* ── Stats ── */
-  function showStats(pay) {
-    var r = ratePerSecond;
-    var fmt = function (v) { return MS.formatCurrency(v, currency); };
-    document.getElementById('stat-sec').textContent = fmt(r);
-    document.getElementById('stat-min').textContent = fmt(r * 60);
-    document.getElementById('stat-hr').textContent  = fmt(r * 3600);
-    document.getElementById('stat-day').textContent = fmt(r * 3600 * 8);
-    document.getElementById('stat-wk').textContent  = fmt(pay.weekly);
-    document.getElementById('stat-yr').textContent  = fmt(pay.annual);
-    elStats.style.display = 'block';
-  }
-
-  /* ── Error helpers ── */
-  function showError(msg) {
-    elError.textContent = msg;
-    elError.style.display = 'block';
-  }
-  function hideError() {
-    elError.style.display = 'none';
-  }
-
-  /* Measure this link without including calculator inputs. */
-  document.getElementById('home-budgeting-bundle').addEventListener('click', function () {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'select_content', {
-        content_type: 'guide_bundle_link',
-        item_id: 'budgeting_bundle'
-      });
-    }
-  });
-
-  /* ── Bind inputs and buttons ── */
-  elPayType.addEventListener('change', syncPayType);
-  syncPayType();
-  elStart.addEventListener('click', start);
-  elPause.addEventListener('click', pause);
-  elReset.addEventListener('click', reset);
-
-  /* ── Keyboard shortcut: Space = start/pause ── */
-  document.addEventListener('keydown', function (e) {
-    if (e.defaultPrevented || (e.target.closest && e.target.closest('input, select, textarea, button, a, [contenteditable], [role="button"]'))) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      if (!running && !elStart.disabled) start();
-      else if (running) pause();
-    }
-  });
-})();
-</script>
+<script src="js/components.js?v=timecard-1"></script>
+<script src="js/timecard-home.js?v=1"></script>
 </body>
 </html>

@@ -42,23 +42,8 @@
 
   /* ── Logo assets ───────────────────────── */
   // Square icon: rounded-rect border + bold $ in #10b981, inline SVG
-  var LOGO_SVG = [
-    '<svg width="28" height="28" viewBox="0 0 28 28" fill="none"',
-    ' xmlns="http://www.w3.org/2000/svg" aria-hidden="true">',
-    '<rect x="1.5" y="1.5" width="25" height="25" rx="6"',
-    ' stroke="#10b981" stroke-width="1.75"/>',
-    '<text x="14" y="20" text-anchor="middle"',
-    ' font-family="Inter,system-ui,sans-serif"',
-    ' font-weight="700" font-size="15" fill="#10b981">$</text>',
-    '</svg>',
-  ].join('');
-
-  // Wordmark: "Money" white/600 · "Stopwatch" green/600 · Inter 20px −0.03em
-  var LOGO_TEXT = '<span style="font-family:Inter,system-ui,sans-serif;font-size:20px;' +
-    'letter-spacing:-0.03em;line-height:1;display:flex;gap:0;">' +
-    '<span style="color:#fff;font-weight:600;">Money</span>' +
-    '<span style="color:#10b981;font-weight:600;">&thinsp;Stopwatch</span>' +
-    '</span>';
+  var LOGO_SVG = '<svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M2 4h44v14a6 6 0 0 0 0 12v14H2V30a6 6 0 0 0 0-12z"/><path fill="var(--logo-cutout, var(--canvas))" d="M11 33V16h4l9 9 9-9h4v17h-5V23l-8 8-8-8v10z"/></svg>';
+  var LOGO_TEXT = '<span class="msw-wordmark">Money<span>Stopwatch</span></span>';
 
   /* ── Resolve root path ─────────────────── */
   // Detects if current page is inside a subdirectory (paycheck-calculator/)
@@ -158,16 +143,16 @@
   </div>
 </div>
 <style>
-.msw-email-banner{background:#0d1f18;border-top:1px solid #10b981;padding:32px 24px;width:100%;max-width:100%;overflow:hidden}
+.msw-email-banner{background:var(--work);border-top:1px solid var(--ink);padding:32px 24px;width:100%;max-width:100%;overflow:hidden}
 .msw-email-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:2rem}
 .msw-email-heading{font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
-.msw-email-sub{font-size:14px;color:#9ca3af;line-height:1.5}
+.msw-email-sub{font-size:14px;color:var(--canvas);line-height:1.5}
 .msw-email-form{display:flex;gap:8px}
-.msw-email-input{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:10px 16px;color:#fff;font-family:inherit;font-size:14px;outline:none;width:240px;max-width:100%;transition:border-color .15s}
-.msw-email-input:focus{border-color:#10b981;outline:2px solid #10b981;outline-offset:2px}
-.msw-email-input::placeholder{color:#6b7280}
-.msw-email-btn{background:#10b981;color:#000;font-weight:700;font-family:inherit;font-size:14px;border:none;border-radius:8px;padding:10px 20px;cursor:pointer;white-space:nowrap;transition:background .15s}
-.msw-email-btn:hover{background:#059669}
+.msw-email-input{background:var(--canvas);border:1px solid var(--rule);border-radius:2px;padding:10px 16px;color:var(--ink);font-family:inherit;font-size:14px;outline:none;width:240px;max-width:100%;transition:border-color .15s}
+.msw-email-input:focus{border-color:var(--stock);outline:2px solid var(--stock);outline-offset:2px}
+.msw-email-input::placeholder{color:var(--muted)}
+.msw-email-btn{background:var(--orange);color:#281912;font-weight:700;font-family:inherit;font-size:14px;border:1px solid #281912;border-radius:2px;padding:10px 20px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.msw-email-btn:hover{background:#ff906e}
 .msw-email-btn[aria-disabled="true"]{cursor:default;opacity:.8}
 .msw-email-status{font-size:14px;line-height:1.5;color:#a7f3d0;margin:0;max-width:26rem}
 .msw-email-status:not(:empty){margin-top:8px}
