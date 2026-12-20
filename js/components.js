@@ -13,6 +13,7 @@
   function isActive(href) {
     const p = currentPath();
     if (href === '/' || href === '/index.html') return p === '/' || p.endsWith('/index.html') || p.endsWith('/Money-Stopwatch/');
+    if (href === '/paycheck-calculator/') return /\/paycheck-calculator\/(?:index\.html)?$/.test(p);
     return p.includes(href.replace('.html', ''));
   }
 
@@ -37,7 +38,7 @@
     { label: 'Florida',     href: '/paycheck-calculator/florida.html' },
     { label: 'Ohio',        href: '/paycheck-calculator/ohio.html' },
     { label: 'Illinois',    href: '/paycheck-calculator/illinois.html' },
-    { label: 'View All 50 States →', href: '/paycheck-calculator/index.html' },
+    { label: 'View All 50 States →', href: '/paycheck-calculator/' },
   ];
 
   /* ── Logo assets ───────────────────────── */
