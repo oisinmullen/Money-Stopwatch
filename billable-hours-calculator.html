@@ -1,13 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RT5SXH6N7D"></script>
+  <!-- Shared meeting links carry user-entered figures. Do not load Analytics on them. -->
+  <meta name="referrer" content="origin">
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-RT5SXH6N7D');
+    function meetingShareParams() {
+      var hashParams = new URLSearchParams(window.location.hash.slice(1));
+      var queryParams = new URLSearchParams(window.location.search);
+      return hashParams.get('mode') === 'meeting' ? hashParams : queryParams;
+    }
+    if (meetingShareParams().get('mode') !== 'meeting' && new URLSearchParams(window.location.search).get('shared') !== 'meeting') {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-RT5SXH6N7D');
+      var analyticsScript = document.createElement('script');
+      analyticsScript.async = true;
+      analyticsScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-RT5SXH6N7D';
+      document.head.appendChild(analyticsScript);
+    }
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -318,6 +329,7 @@
             <button class="btn btn-ghost" id="mt-btn-share">🔗 Share this meeting cost</button>
           </div>
           <div class="share-url-preview" id="mt-share-preview"></div>
+          <p class="text-sm text-muted">Anyone with this link can see the attendee count, average hourly rate and duration. Share only figures you are comfortable disclosing.</p>
         </div>
       </div>
     </div>
@@ -391,6 +403,8 @@
   var panelMeet   = document.getElementById('panel-meeting');
 
   function setMode(mode) {
+    tabBillable.setAttribute('aria-selected', String(mode === 'billable'));
+    tabMeeting.setAttribute('aria-selected', String(mode === 'meeting'));
     if (mode === 'billable') {
       tabBillable.classList.add('active');
       tabMeeting.classList.remove('active');
@@ -534,7 +548,7 @@
   /* ── Share URL ─────────────────────────────── */
   function buildShareURL(p) {
     var base = window.location.origin + window.location.pathname;
-    var url  = base + '?mode=meeting&a=' + p.attendees + '&r=' + p.salary + '&h=' + p.hours + '&m=' + p.mins;
+    var url  = base + '?shared=meeting#mode=meeting&a=' + p.attendees + '&r=' + p.salary + '&h=' + p.hours + '&m=' + p.mins;
     document.getElementById('mt-share-preview').textContent = url;
     document.getElementById('mt-btn-share').onclick = function () {
       MS.copyText(url, this);
@@ -542,8 +556,8 @@
   }
 
   /* ── Read URL params on load ─────────────── */
-  (function readParams() {
-    var params = new URLSearchParams(window.location.search);
+  function readParams() {
+    var params = meetingShareParams();
     if (params.get('mode') === 'meeting') {
       setMode('meeting');
       var a = params.get('a'), r = params.get('r'), h = params.get('h'), m = params.get('m');
@@ -556,7 +570,12 @@
         setTimeout(startMeeting, 200);
       }
     }
-  })();
+  }
+  readParams();
+  // Shared links opened again in the same tab may change only the fragment.
+  window.addEventListener('hashchange', function () {
+    if (new URLSearchParams(window.location.search).get('shared') === 'meeting') readParams();
+  });
 
   MS.initFAQ();
 })();
