@@ -69,8 +69,12 @@ jobs:
               post('/element/'+eid+'/clear',{})
               if value!='': post('/element/'+eid+'/value',{'text':value})
           def choose(css,value):
-              eid=elem(css+' option[value="'+value+'"]')
-              post('/element/'+eid+'/click',{})
+              index=js("return Array.from(document.querySelector(arguments[0]).options).findIndex(o=>o.value===arguments[1])",[css,value])
+              eid=elem(css)
+              click(css)
+              post('/element/'+eid+'/value',{'text':'\uE011'+'\uE015'*index+'\uE007'})
+              actual=js('return document.querySelector(arguments[0]).value',[css])
+              assert actual==value,(css,value,actual)
           def visible(css):
               return js("let e=document.querySelector(arguments[0]); return e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0",[css])
           def txt(css): return js("return document.querySelector(arguments[0]).innerText",[css])
@@ -96,7 +100,7 @@ jobs:
                   choose('#raise-pay-type','hourly')
                   choose('#raise-currency','GBP')
                   click('#rt-amount')
-                  assert 'Hourly raise amount (GBP)' in txt('#raise-amt-label')
+                  assert 'Hourly raise amount (GBP)' in txt('#raise-amt-label'),(txt('#raise-amt-label'),js("return [document.querySelector('#raise-pay-type').value,document.querySelector('#raise-currency').value,document.querySelector('#rt-amount').checked]"))
                   fill('#current-salary','15')
                   fill('#raise-amt','2')
                   calc()
