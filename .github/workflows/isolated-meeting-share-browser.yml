@@ -1,0 +1,154 @@
+name: Isolated meeting share browser regression
+on:
+  push:
+    branches: ['qa/meeting-share-browser-20261225']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'oisinmullen/Money-Stopwatch' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4fe3545946267e72e5b365ed8bb017de2907b466
+          persist-credentials: false
+      - name: Run real Chrome against exact candidate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "4fe3545946267e72e5b365ed8bb017de2907b466"
+          google-chrome --version
+          chromedriver --version
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/msw-web.log 2>&1 &
+          WEB_PID=$!
+          chromedriver --port=9515 --allowed-ips=127.0.0.1 >/tmp/msw-driver.log 2>&1 &
+          DRIVER_PID=$!
+          trap 'kill "$DRIVER_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import json,time,urllib.request,urllib.error
+          root='http://127.0.0.1:9515'
+          site='http://localhost:8765'
+          def call(method,path,data=None):
+              req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'},method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      result=json.load(res)
+              except urllib.error.HTTPError as error:
+                  detail=json.loads(error.read()).get('value',{}).get('message','')
+                  raise RuntimeError(f'Local WebDriver {path}: {detail[:300]}') from None
+              return result.get('value')
+          for _ in range(40):
+              try:
+                  call('GET','/status')
+                  urllib.request.urlopen(site, timeout=2).close()
+                  break
+              except Exception:
+                  time.sleep(.25)
+          else:
+              raise RuntimeError('Local test servers unavailable')
+          session=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','pageLoadStrategy':'eager','goog:loggingPrefs':{'performance':'ALL'},'goog:chromeOptions':{'args':['--headless=new','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],'binary':'/usr/bin/google-chrome'}}}})
+          sid='/session/'+session['sessionId']
+          def post(path,data): return call('POST',sid+path,data)
+          def js(script,args=[]): return post('/execute/sync',{'script':script,'args':args})
+          def nav(path): post('/url',{'url':site+path})
+          def click(css):
+              js("document.querySelector(arguments[0]).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}); return true;",[css])
+              for _ in range(20):
+                  hit=js("let e=document.querySelector(arguments[0]),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {ok:!!h&&(h===e||e.contains(h)),top:h?h.tagName:'none',cls:h?String(h.className).slice(0,120):'',rect:[r.left,r.top,r.width,r.height]};",[css])
+                  if hit['ok']: break
+                  time.sleep(.1)
+              assert hit['ok'],(css,hit)
+              id=post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+              post('/element/'+id+'/click',{})
+          def elem(css):
+              return post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+          def fill(css,value):
+              eid=elem(css)
+              post('/element/'+eid+'/clear',{})
+              if value!='': post('/element/'+eid+'/value',{'text':value})
+          def visible(css):
+              return js("let e=document.querySelector(arguments[0]); return e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0", [css])
+          def txt(css): return js("return document.querySelector(arguments[0]).innerText", [css])
+          def waitfor(fn,why):
+              for _ in range(45):
+                  if fn(): return
+                  time.sleep(.1)
+              raise AssertionError(why)
+          def net():
+              entries=post('/log',{'type':'performance'})
+              out=[]
+              for entry in entries:
+                  m=json.loads(entry['message'])['message']
+                  if m['method']=='Network.requestWillBeSent':
+                      out.append(m['params']['request']['url'])
+              return out
+          def ga_urls(urls):
+              return [u for u in urls if any(x in u.lower() for x in ['googletagmanager.com','google-analytics.com','analytics.google.com','doubleclick.net'])]
+          path='/billable-hours-calculator.html'
+          flag='?shared=meeting'
+          share=flag+'#mode=meeting&a=5&r=75&h=1&m=0'
+          old='?mode=meeting&a=5&r=75&h=1&m=0'
+          def check_shared(suffix,amount='375.00'):
+              net()
+              nav(path+suffix)
+              waitfor(lambda: visible('#mt-results') and amount in txt('#mt-total-max'),'shared result not rendered')
+              assert js("return document.querySelector('#tab-meeting').getAttribute('aria-selected')")== 'true'
+              assert js("return document.querySelector('#tab-billable').getAttribute('aria-selected')")== 'false'
+              assert js("return typeof window.gtag === 'undefined' && typeof window.dataLayer === 'undefined' && !Array.from(document.scripts).some(s=>s.src.includes('googletagmanager'))"),'analytics loaded on shared meeting'
+              assert js("return document.querySelector('meta[name=referrer]').content")=='origin'
+              urls=net()
+              assert not ga_urls(urls), ('unexpected Analytics attempt on share',ga_urls(urls))
+              if suffix.startswith(flag):
+                  docs=[u for u in urls if u.startswith(site+path)]
+                  assert all('?shared=meeting' in u and 'a=5' not in u.split('#')[0] and 'r=75' not in u.split('#')[0] for u in docs), 'private figures in document query'
+              assert js('return document.documentElement.scrollWidth<=innerWidth+2'),'horizontal overflow on shared view'
+          try:
+              post('/goog/cdp/execute',{'cmd':'Network.enable','params':{}})
+              post('/goog/cdp/execute',{'cmd':'Network.setBlockedURLs','params':{'urls':['https://*']}})
+              for width,height in [(1280,900),(390,844)]:
+                  post('/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<500}})
+                  net()
+                  nav(path+'?utm_source=synthetic_qa')
+                  waitfor(lambda: js("return typeof window.gtag === 'function' && window.dataLayer.length >= 2"),'normal tag not initialized')
+                  waitfor(lambda: bool(ga_urls(net())),'expected normal blocked gtag request attempt not seen')
+                  assert visible('#panel-billable')
+                  assert js('return document.documentElement.scrollWidth<=innerWidth+2')
+                  fill('#bh-rate','150')
+                  fill('#bh-hours','3.75')
+                  click('#bh-btn-calc')
+                  assert visible('#bh-results') and '562.50' in txt('#bh-total')
+                  click('#tab-meeting')
+                  assert js("return document.querySelector('#tab-meeting').getAttribute('aria-selected')")=='true'
+                  fill('#mt-attendees','5')
+                  fill('#mt-salary','75')
+                  fill('#mt-hours','1')
+                  fill('#mt-mins','0')
+                  click('#mt-btn-start')
+                  assert visible('#mt-results') and '375.00' in txt('#mt-total-max')
+                  assert txt('#mt-share-preview')==site+path+share,txt('#mt-share-preview')
+                  assert js("return document.body.innerText.includes('Anyone with this link can see the attendee count')")
+                  assert js('return document.documentElement.scrollWidth<=innerWidth+2')
+                  click('#mt-btn-stop')
+                  click('#mt-btn-reset')
+                  assert not visible('#mt-results') and txt('#mt-share-preview')==''
+                  check_shared(share)
+                  net()
+                  nav(path+flag+'#mode=meeting&a=4&r=60&h=1&m=30')
+                  waitfor(lambda:'360.00' in txt('#mt-total-max'),'same-document changed fragment')
+                  assert not ga_urls(net()), 'Analytics requested on same-tab fragment'
+                  assert txt('#mt-share-preview').endswith('#mode=meeting&a=4&r=60&h=1&m=30')
+                  click('#mt-btn-reset')
+                  assert not visible('#mt-results') and txt('#mt-share-preview')==''
+                  check_shared(old)
+                  check_shared('#mode=meeting&a=5&r=75&h=1&m=0')
+                  net()
+                  nav(path+flag)
+                  waitfor(lambda:visible('#panel-billable'),'empty share flag did not open default')
+                  assert js("return typeof window.gtag === 'undefined' && typeof window.dataLayer === 'undefined'")
+                  assert not ga_urls(net()),'Analytics requested on empty shared flag'
+                  print(f'PASS {width}x{height}: normal blocked tag attempt, invoice, meeting math and share URL, legacy/fragment links, same-tab fragment update, flag-only, reset, no Analytics attempts on shared views',flush=True)
+          finally:
+              call('DELETE',sid)
+          PY
