@@ -1,0 +1,118 @@
+name: Isolated pay rise browser regression
+on:
+  push:
+    branches: ['qa/pay-raise-browser-20261225']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'oisinmullen/Money-Stopwatch' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e7933f043821ca4daa8396e14a8f052e150a5165
+          persist-credentials: false
+      - name: Run real Chrome against exact candidate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "e7933f043821ca4daa8396e14a8f052e150a5165"
+          google-chrome --version
+          chromedriver --version
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/msw-web.log 2>&1 &
+          WEB_PID=$!
+          chromedriver --port=9515 --allowed-ips=127.0.0.1 >/tmp/msw-driver.log 2>&1 &
+          DRIVER_PID=$!
+          trap 'kill "$DRIVER_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import json,time,urllib.request,urllib.error
+          root='http://127.0.0.1:9515'
+          site='http://localhost:8765'
+          def call(method,path,data=None):
+              req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'},method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      result=json.load(res)
+              except urllib.error.HTTPError as error:
+                  detail=json.loads(error.read()).get('value',{}).get('message','')
+                  raise RuntimeError(f'Local WebDriver {path}: {detail[:300]}') from None
+              return result.get('value')
+          for _ in range(40):
+              try:
+                  call('GET','/status')
+                  urllib.request.urlopen(site, timeout=2).close()
+                  break
+              except Exception:
+                  time.sleep(.25)
+          else:
+              raise RuntimeError('Local test servers unavailable')
+          session=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','pageLoadStrategy':'eager','goog:chromeOptions':{'args':['--headless=new','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],'binary':'/usr/bin/google-chrome'}}}})
+          sid='/session/'+session['sessionId']
+          def post(path,data): return call('POST',sid+path,data)
+          def js(script,args=[]): return post('/execute/sync',{'script':script,'args':args})
+          def nav(path): post('/url',{'url':site+path})
+          def click(css):
+              js("document.querySelector(arguments[0]).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}); return true;",[css])
+              for _ in range(20):
+                  hit=js("let e=document.querySelector(arguments[0]),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {ok:!!h&&(h===e||e.contains(h)),top:h?h.tagName:'none',cls:h?String(h.className).slice(0,120):'',rect:[r.left,r.top,r.width,r.height]};",[css])
+                  if hit['ok']: break
+                  time.sleep(.1)
+              assert hit['ok'],(css,hit)
+              id=post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+              post('/element/'+id+'/click',{})
+          def elem(css):
+              return post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+          def fill(css,value):
+              eid=elem(css)
+              post('/element/'+eid+'/clear',{})
+              if value!='': post('/element/'+eid+'/value',{'text':value})
+          def choose(css,value):
+              eid=elem(css+' option[value="'+value+'"]')
+              post('/element/'+eid+'/click',{})
+          def visible(css):
+              return js("let e=document.querySelector(arguments[0]); return e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0",[css])
+          def txt(css): return js("return document.querySelector(arguments[0]).innerText",[css])
+          def calc(): click('#btn-calc-raise')
+          try:
+              post('/goog/cdp/execute',{'cmd':'Network.enable','params':{}})
+              post('/goog/cdp/execute',{'cmd':'Network.setBlockedURLs','params':{'urls':['https://*']}})
+              for width,height in [(1280,900),(390,844)]:
+                  post('/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<500}})
+                  nav('/pay-raise-calculator.html')
+                  assert js('return document.documentElement.scrollWidth<=innerWidth+2')
+                  fill('#current-salary','60000')
+                  fill('#raise-pct','5')
+                  calc()
+                  assert visible('#raise-results') and '63,000' in txt('#r-new-annual') and '5,250' in txt('#n-mo')
+                  assert js('return document.documentElement.scrollWidth<=innerWidth+2')
+                  for bad in ['-5','0','169','']:
+                      fill('#raise-hpw',bad)
+                      assert not visible('#raise-results')
+                      calc()
+                      assert visible('#raise-error') and not visible('#raise-results'),bad
+                  fill('#raise-hpw','40')
+                  choose('#raise-pay-type','hourly')
+                  choose('#raise-currency','GBP')
+                  click('#rt-amount')
+                  assert 'Hourly raise amount (GBP)' in txt('#raise-amt-label')
+                  fill('#current-salary','15')
+                  fill('#raise-amt','2')
+                  calc()
+                  assert visible('#raise-results') and '£17' in txt('#n-hr') and '35,360' in txt('#r-new-annual')
+                  fill('#raise-hpw','37.5')
+                  calc()
+                  assert visible('#raise-results') and '33,150' in txt('#r-new-annual'), 'fractional hours'
+                  fill('#raise-amt','-2')
+                  assert not visible('#raise-results')
+                  calc()
+                  assert visible('#raise-error') and not visible('#raise-results')
+                  click('#btn-reset-raise')
+                  values=js("return {hours:document.querySelector('#raise-hpw').value, salary:document.querySelector('#current-salary').value, currency:document.querySelector('#raise-currency').value, pay:document.querySelector('#raise-pay-type').value, percent:document.querySelector('#rt-percent').checked};")
+                  assert values=={'hours':'40','salary':'','currency':'USD','pay':'annual','percent':True}, values
+                  assert not visible('#raise-results') and not visible('#raise-error')
+                  print(f'PASS {width}x{height}: annual percentage, four invalid hours, GBP hourly raise, fractional hours, stale results, reset',flush=True)
+          finally:
+              call('DELETE',sid)
+          PY
