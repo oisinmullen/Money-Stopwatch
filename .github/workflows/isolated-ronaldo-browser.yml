@@ -27,13 +27,17 @@ jobs:
           DRIVER_PID=$!
           trap 'kill "$DRIVER_PID" "$WEB_PID" 2>/dev/null || true' EXIT
           python - <<'PY'
-          import json,time,urllib.request
+          import json,time,urllib.request,urllib.error
           root='http://127.0.0.1:9515'
-          site='http://127.0.0.1:8765'
+          site='http://localhost:8765'
           def call(method,path,data=None):
               req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'},method=method)
-              with urllib.request.urlopen(req, timeout=20) as res:
-                  result=json.load(res)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      result=json.load(res)
+              except urllib.error.HTTPError as error:
+                  detail=json.loads(error.read()).get('value',{}).get('message','')
+                  raise RuntimeError(f'Local WebDriver {path}: {detail[:300]}') from None
               return result.get('value')
           for _ in range(40):
               try:
@@ -44,7 +48,7 @@ jobs:
                   time.sleep(.25)
           else:
               raise RuntimeError('Local test servers unavailable')
-          session=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:chromeOptions':{'args':['--headless=new','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],'binary':'/usr/bin/google-chrome'}}}})
+          session=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','pageLoadStrategy':'eager','goog:chromeOptions':{'args':['--headless=new','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],'binary':'/usr/bin/google-chrome'}}}})
           sid='/session/'+session['sessionId']
           def post(path,data): return call('POST',sid+path,data)
           def js(script,args=[]): return post('/execute/sync',{'script':script,'args':args})
