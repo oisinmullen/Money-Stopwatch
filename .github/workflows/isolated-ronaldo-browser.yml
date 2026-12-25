@@ -1,0 +1,79 @@
+name: Isolated Ronaldo browser regression
+on:
+  push:
+    branches: ['qa/ronaldo-browser-20261225']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'oisinmullen/Money-Stopwatch' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 11a906dddcb92dee900582929c684385502c1d47
+          persist-credentials: false
+      - name: Run real Chrome against exact candidate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "11a906dddcb92dee900582929c684385502c1d47"
+          google-chrome --version
+          chromedriver --version
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/msw-web.log 2>&1 &
+          WEB_PID=$!
+          chromedriver --port=9515 --allowed-ips=127.0.0.1 >/tmp/msw-driver.log 2>&1 &
+          DRIVER_PID=$!
+          trap 'kill "$DRIVER_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import json,time,urllib.request
+          root='http://127.0.0.1:9515'
+          site='http://127.0.0.1:8765'
+          def call(method,path,data=None):
+              req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'},method=method)
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result=json.load(res)
+              return result.get('value')
+          for _ in range(40):
+              try:
+                  call('GET','/status')
+                  urllib.request.urlopen(site, timeout=2).close()
+                  break
+              except Exception:
+                  time.sleep(.25)
+          else:
+              raise RuntimeError('Local test servers unavailable')
+          session=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:chromeOptions':{'args':['--headless=new','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],'binary':'/usr/bin/google-chrome'}}}})
+          sid='/session/'+session['sessionId']
+          def post(path,data): return call('POST',sid+path,data)
+          def js(script,args=[]): return post('/execute/sync',{'script':script,'args':args})
+          def nav(path): post('/url',{'url':site+path})
+          def click(css):
+              id=post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+              post('/element/'+id+'/click',{})
+          try:
+              post('/goog/cdp/execute',{'cmd':'Network.enable','params':{}})
+              post('/goog/cdp/execute',{'cmd':'Network.setBlockedURLs','params':{'urls':['https://*']}})
+              for width,height in [(1280,900),(390,844)]:
+                  post('/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<500}})
+                  nav('/feed/ronaldo-net-worth/')
+                  state=js('''const t=document.body.innerText, visible=s=>{let el=document.querySelector(s); if(!el) return false; let a=el.getBoundingClientRect();return a.width>0&&a.height>0&&a.left>=-2&&a.right<=innerWidth+2;};return {title:document.title, h1:document.querySelector('h1').innerText, body:t, width:innerWidth, overflow:document.documentElement.scrollWidth, boxes:['.key-facts','.stat-box','.breakdown-box','.compare-box','.cta-counter'].every(visible), source:document.querySelectorAll('a[href*="forbes.com"]').length, faq:document.querySelectorAll('.faq-item').length, canonical:document.querySelector('link[rel=canonical]').href};''')
+                  assert state['width']==width, state['width']
+                  assert state['overflow']<=width+2, (width,state['overflow'])
+                  assert state['boxes'] and state['faq']==4 and state['source']>=2
+                  assert '$1.2 Billion Estimate' in state['h1'] and '$1.2 Billion Estimate' in state['title']
+                  for term in ['$300M · $9.51/s','$140M · $4.44/s','not live income']:
+                      assert term in state['body'], term
+                  assert '$1.4 billion' not in state['body'].lower()
+                  assert state['canonical']=='https://moneystopwatch.com/feed/ronaldo-net-worth/'
+                  click('.faq-question')
+                  assert js("return document.querySelector('.faq-answer').getBoundingClientRect().height>0")
+                  click('.cta-counter a')
+                  assert call('GET',sid+'/url').endswith('/elon-musk-earnings-counter.html')
+                  nav('/feed/')
+                  assert js("return Array.from(document.querySelectorAll('a.feed-card')).some(a=>a.href.endsWith('/feed/ronaldo-net-worth/')&&a.innerText.includes('$1.2 Billion Estimate'))")
+                  print(f'PASS {width}x{height}: content, layout, FAQ interaction, local counter link and feed card',flush=True)
+          finally:
+              call('DELETE',sid)
+          PY
