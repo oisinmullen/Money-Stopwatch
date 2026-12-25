@@ -54,6 +54,12 @@ jobs:
           def js(script,args=[]): return post('/execute/sync',{'script':script,'args':args})
           def nav(path): post('/url',{'url':site+path})
           def click(css):
+              js("document.querySelector(arguments[0]).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}); return true;",[css])
+              for _ in range(20):
+                  hit=js("let e=document.querySelector(arguments[0]),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {ok:!!h&&(h===e||e.contains(h)),top:h?h.tagName:'none',cls:h?String(h.className).slice(0,120):'',rect:[r.left,r.top,r.width,r.height]};",[css])
+                  if hit['ok']: break
+                  time.sleep(.1)
+              assert hit['ok'],(css,hit)
               id=post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
               post('/element/'+id+'/click',{})
           try:
@@ -71,6 +77,7 @@ jobs:
                       assert term in state['body'], term
                   assert '$1.4 billion' not in state['body'].lower()
                   assert state['canonical']=='https://moneystopwatch.com/feed/ronaldo-net-worth/'
+                  print(f'PASS {width}x{height}: content and layout',flush=True)
                   click('.faq-question')
                   assert js("return document.querySelector('.faq-answer').getBoundingClientRect().height>0")
                   click('.cta-counter a')
