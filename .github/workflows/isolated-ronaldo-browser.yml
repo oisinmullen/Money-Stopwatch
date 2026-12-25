@@ -79,7 +79,11 @@ jobs:
                   assert state['canonical']=='https://moneystopwatch.com/feed/ronaldo-net-worth/'
                   print(f'PASS {width}x{height}: content and layout',flush=True)
                   click('.faq-question')
-                  assert js("return document.querySelector('.faq-answer').getBoundingClientRect().height>0")
+                  assert js("return document.querySelector('.faq-item').classList.contains('open')"), 'FAQ click did not set open state'
+                  for _ in range(20):
+                      if js("return document.querySelector('.faq-answer').getBoundingClientRect().height>0"): break
+                      time.sleep(.05)
+                  else: raise AssertionError('FAQ expand animation did not reveal text')
                   click('.cta-counter a')
                   assert call('GET',sid+'/url').endswith('/elon-musk-earnings-counter.html')
                   nav('/feed/')
