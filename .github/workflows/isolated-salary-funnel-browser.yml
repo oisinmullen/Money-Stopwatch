@@ -1,0 +1,114 @@
+name: Isolated salary negotiation funnel browser regression
+on:
+  push:
+    branches: ['qa/salary-funnel-browser-20261226']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'oisinmullen/Money-Stopwatch' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1e6087cabcded87f04673a3bd83c95a705406808
+          persist-credentials: false
+      - name: Run real Chrome against exact candidate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "1e6087cabcded87f04673a3bd83c95a705406808"
+          google-chrome --version
+          chromedriver --version
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/msw-web.log 2>&1 &
+          WEB_PID=$!
+          chromedriver --port=9515 --allowed-ips=127.0.0.1 >/tmp/msw-driver.log 2>&1 &
+          DRIVER_PID=$!
+          trap 'kill "$DRIVER_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import json,time,urllib.request,urllib.error
+          root='http://127.0.0.1:9515'
+          site='http://localhost:8765'
+          def call(method,path,data=None):
+              req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'},method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      result=json.load(res)
+              except urllib.error.HTTPError as error:
+                  detail=json.loads(error.read()).get('value',{}).get('message','')
+                  raise RuntimeError(f'Local WebDriver {path}: {detail[:300]}') from None
+              return result.get('value')
+          for _ in range(40):
+              try:
+                  call('GET','/status')
+                  urllib.request.urlopen(site, timeout=2).close()
+                  break
+              except Exception:
+                  time.sleep(.25)
+          else:
+              raise RuntimeError('Local test servers unavailable')
+          session=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','pageLoadStrategy':'eager','goog:chromeOptions':{'args':['--headless=new','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],'binary':'/usr/bin/google-chrome'}}}})
+          sid='/session/'+session['sessionId']
+          def post(path,data): return call('POST',sid+path,data)
+          def js(script,args=[]): return post('/execute/sync',{'script':script,'args':args})
+          def nav(path): post('/url',{'url':site+path})
+          def click(css):
+              js("document.querySelector(arguments[0]).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}); return true;",[css])
+              for _ in range(20):
+                  hit=js("let e=document.querySelector(arguments[0]),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {ok:!!h&&(h===e||e.contains(h)),top:h?h.tagName:'none',cls:h?String(h.className).slice(0,120):'',rect:[r.left,r.top,r.width,r.height]};",[css])
+                  if hit['ok']: break
+                  time.sleep(.1)
+              assert hit['ok'],(css,hit)
+              id=post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+              post('/element/'+id+'/click',{})
+          def elem(css):
+              return post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+          def fill(css,value):
+              eid=elem(css)
+              post('/element/'+eid+'/clear',{})
+              if value!='': post('/element/'+eid+'/value',{'text':value})
+          def choose(css,value):
+              index=js("return Array.from(document.querySelector(arguments[0]).options).findIndex(o=>o.value===arguments[1])",[css,value])
+              eid=elem(css)
+              click(css)
+              post('/element/'+eid+'/value',{'text':'\uE011'+'\uE015'*index+'\uE007'})
+              actual=js('return document.querySelector(arguments[0]).value',[css])
+              assert actual==value,(css,value,actual)
+          def visible(css):
+              return js("let e=document.querySelector(arguments[0]); return e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0",[css])
+          def txt(css): return js("return document.querySelector(arguments[0]).innerText",[css])
+          def calc(): click('#btn-calc-raise')
+          try:
+              post('/goog/cdp/execute',{'cmd':'Network.enable','params':{}})
+              post('/goog/cdp/execute',{'cmd':'Network.setBlockedURLs','params':{'urls':['https://*']}})
+              for width,height in [(1280,900),(390,844)]:
+                  post('/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<500}})
+                  nav('/')
+                  assert js("return !!document.querySelector('a[href=\\\"salary-negotiation-email.html\\\"]')")
+                  click('a[href="salary-negotiation-email.html"]')
+                  assert 'salary-negotiation-email.html' in js('return location.pathname')
+                  assert js("return document.querySelectorAll('.copy-btn').length===5")
+                  assert 'Get 50 Scripts' not in txt('main') and 'money-back guarantee' not in txt('main')
+                  assert js('return document.documentElement.scrollWidth<=innerWidth+2')
+                  click('a[href="/guides/#interview-success"]')
+                  assert js("return location.pathname==='/guides/' and location.hash==='#interview-success'".replace(' and ',' && '))
+                  assert 'Interview Success Blueprint' in txt('#interview-success')
+                  assert js("return document.querySelector('#interview-success a.bundle-btn').href==='https://moneystopwatch.gumroad.com/l/Interview-success-bundle'")
+                  nav('/pay-raise-calculator.html')
+                  assert '1,666.67' in txt('main')
+                  fill('#current-salary','60000')
+                  click('#rt-amount')
+                  fill('#raise-amt','20000')
+                  calc()
+                  assert visible('#raise-results') and '80,000' in txt('#r-new-annual') and '6,666.67' in txt('#n-mo')
+                  assert js('return document.documentElement.scrollWidth<=innerWidth+2')
+                  click('#btn-reset-raise')
+                  assert not visible('#raise-results')
+                  click('a[href="/salary-negotiation-email.html"]')
+                  assert 'salary-negotiation-email.html' in js('return location.pathname')
+                  assert visible('a[href="/guides/#interview-success"]')
+                  print(f'PASS {width}x{height}: homepage and calculator to email templates; real bundle anchor; annual raise worked example; reset and no overflow',flush=True)
+          finally:
+              call('DELETE',sid)
+          PY
