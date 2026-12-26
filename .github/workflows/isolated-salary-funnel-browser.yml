@@ -12,13 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 1e6087cabcded87f04673a3bd83c95a705406808
+          ref: 431e45c11f4a7f8c46e17d8f2a058a08dd0da278
           persist-credentials: false
       - name: Run real Chrome against exact candidate only
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "1e6087cabcded87f04673a3bd83c95a705406808"
+          test "$(git rev-parse HEAD)" = "431e45c11f4a7f8c46e17d8f2a058a08dd0da278"
           google-chrome --version
           chromedriver --version
           python -m http.server 8765 --bind 127.0.0.1 >/tmp/msw-web.log 2>&1 &
@@ -56,7 +56,7 @@ jobs:
           def click(css):
               js("document.querySelector(arguments[0]).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}); return true;",[css])
               for _ in range(20):
-                  hit=js("let e=document.querySelector(arguments[0]),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {ok:!!h&&(h===e||e.contains(h)),top:h?h.tagName:'none',cls:h?String(h.className).slice(0,120):'',rect:[r.left,r.top,r.width,r.height]};",[css])
+                  hit=js("let e=document.querySelector(arguments[0]),r=e.getClientRects()[0],h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {ok:!!h&&(h===e||e.contains(h)),top:h?h.tagName:'none',cls:h?String(h.className).slice(0,120):'',rect:[r.left,r.top,r.width,r.height]};",[css])
                   if hit['ok']: break
                   time.sleep(.1)
               assert hit['ok'],(css,hit)
@@ -108,7 +108,13 @@ jobs:
                   click('a[href="/salary-negotiation-email.html"]')
                   assert 'salary-negotiation-email.html' in js('return location.pathname')
                   assert visible('a[href="/guides/#interview-success"]')
-                  print(f'PASS {width}x{height}: homepage and calculator to email templates; real bundle anchor; annual raise worked example; reset and no overflow',flush=True)
+                  nav('/feed/how-to-negotiate-salary/')
+                  assert 'Grab the Script Pack' not in txt('main')
+                  assert js("return document.querySelector('.product-cta a').getAttribute('href')==='/guides/#interview-success'")
+                  click('.product-cta a')
+                  assert js("return location.pathname==='/guides/' && location.hash==='#interview-success'")
+                  assert 'Interview Success Blueprint' in txt('#interview-success')
+                  print(f'PASS {width}x{height}: homepage and calculator to email templates; article and template bundle anchors; annual raise example; reset and no overflow',flush=True)
           finally:
               call('DELETE',sid)
           PY
