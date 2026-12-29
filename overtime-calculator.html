@@ -135,6 +135,11 @@
       <table class="results-table" id="ot-detail-table">
         <tbody id="ot-detail-body"></tbody>
       </table>
+      <section class="mt-3" aria-labelledby="ot-budget-title">
+        <h4 id="ot-budget-title" style="font-size:1rem;margin-bottom:.5rem;">Make a plan for your extra pay</h4>
+        <p class="text-sm text-muted" style="margin-bottom:.75rem;">Your result is before deductions. Once you know your take-home pay, the Budgeting in Everyday Life bundle can help you plan bills, track spending and build an emergency fund.</p>
+        <a class="btn btn-ghost" href="/guides/#bundles-section">Explore the paid Budgeting Bundle</a>
+      </section>
     </div>
 
     <section class="card mt-3" aria-labelledby="ot-example-heading">
@@ -194,7 +199,7 @@
 
   function getMultiplier() {
     var sel = document.getElementById('ot-multiplier').value;
-    if (sel === 'custom') return parseFloat(document.getElementById('custom-mult').value) || 1.5;
+    if (sel === 'custom') return parseFloat(document.getElementById('custom-mult').value);
     return parseFloat(sel);
   }
 
@@ -206,16 +211,23 @@
     var currency = document.getElementById('ot-currency').value;
     var errEl    = document.getElementById('ot-error');
 
-    if (isNaN(rate) || rate <= 0) { errEl.textContent = 'Please enter a valid hourly rate.'; errEl.style.display = 'block'; return; }
-    if (isNaN(regHrs) || regHrs < 0) { errEl.textContent = 'Regular hours must be 0 or more.'; errEl.style.display = 'block'; return; }
-    if (isNaN(otHrs) || otHrs < 0) { errEl.textContent = 'Overtime hours must be 0 or more.'; errEl.style.display = 'block'; return; }
-    errEl.style.display = 'none';
+    function invalid(message) {
+      errEl.textContent = message;
+      errEl.style.display = 'block';
+      document.getElementById('ot-results').style.display = 'none';
+    }
+    if (!Number.isFinite(rate) || rate <= 0) { invalid('Please enter a valid hourly rate.'); return; }
+    if (!Number.isFinite(regHrs) || regHrs < 0) { invalid('Regular hours must be 0 or more.'); return; }
+    if (!Number.isFinite(otHrs) || otHrs < 0) { invalid('Overtime hours must be 0 or more.'); return; }
+    if (!Number.isFinite(mult) || mult < 1) { invalid('Enter an overtime multiplier of at least 1.'); return; }
 
     var fmt  = function (v) { return MS.formatCurrency(v, currency); };
     var otRate   = rate * mult;
     var regPay   = rate * regHrs;
     var otPay    = otRate * otHrs;
     var total    = regPay + otPay;
+    if (![otRate, regPay, otPay, total].every(Number.isFinite)) { invalid('These values are too large to calculate.'); return; }
+    errEl.style.display = 'none';
 
     document.getElementById('res-regular').textContent = fmt(regPay);
     document.getElementById('res-ot').textContent      = fmt(otPay);
