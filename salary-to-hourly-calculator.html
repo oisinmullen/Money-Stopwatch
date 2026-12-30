@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RT5SXH6N7D"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-RT5SXH6N7D');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salary to Hourly Calculator &amp; Hourly to Salary | MoneyStopwatch</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="description" content="Convert annual salary to hourly pay or hourly wages to annual earnings. Set paid hours and weeks, compare gross pay, and see monthly and weekly equivalents.">
+  <meta property="og:title" content="Salary to Hourly Calculator &amp; Hourly to Salary | MoneyStopwatch">
+  <meta property="og:description" content="Convert annual salary to hourly pay or hourly wages to annual earnings. Set paid hours and weeks, compare gross pay, and see monthly and weekly equivalents.">
+  <meta property="og:url" content="https://moneystopwatch.com/salary-to-hourly-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://moneystopwatch.com/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Salary to Hourly Calculator &amp; Hourly to Salary | MoneyStopwatch">
+  <meta name="twitter:description" content="Convert annual salary to hourly pay or hourly wages to annual earnings. Set paid hours and weeks, compare gross pay, and see monthly and weekly equivalents.">
+  <link rel="canonical" href="https://moneystopwatch.com/salary-to-hourly-calculator.html">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Salary to Hourly and Hourly to Salary Calculator","description":"Free gross pay converter with adjustable paid weekly hours and paid weeks per year.","url":"https://moneystopwatch.com/salary-to-hourly-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="css/timecard.css?v=1">
+<style>
+#convert-form{scroll-margin-top:96px}#convert-results[hidden],#convert-error[hidden]{display:none!important}
+.converter-primary{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.converter-primary .stat-card{min-width:0}.converter-primary .stat-value{font-size:clamp(1.5rem,4vw,2.8rem);overflow-wrap:anywhere}
+.converter-example-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.7rem}
+.converter-example-grid button{width:100%;text-align:left;white-space:normal}
+.converter-example-grid strong{display:block;font-size:1.1rem}
+.converter-table-wrap{overflow-x:auto;max-width:100%}.converter-table-wrap table{width:100%}
+@media(max-width:480px){.converter-primary{grid-template-columns:1fr}.converter-example-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="site-header-slot"></div>
+<main class="main-content"><div class="container">
+  <div class="page-hero"><h1>Salary to hourly calculator</h1><p>Convert annual salary to hourly pay, or hourly pay to annual salary. Adjust your paid hours and weeks to see what a job offer really pays before tax.</p></div>
+  <form class="card calculator-card" id="convert-form" novalidate>
+    <h2>Convert gross pay</h2>
+    <p>Enter the actual pay amount and paid work pattern. Paid weeks include paid holiday; unpaid weeks reduce projected earnings for hourly workers.</p>
+    <div class="form-grid">
+      <div class="form-group"><label for="convert-mode">Convert</label><select id="convert-mode"><option value="annual">Annual salary → hourly rate</option><option value="hourly">Hourly rate → annual salary</option></select></div>
+      <div class="form-group"><label id="convert-amount-label" for="convert-amount">Gross annual pay</label><input id="convert-amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="60000"></div>
+      <div class="form-group"><label for="convert-hours">Paid hours per week</label><input id="convert-hours" type="number" min="0.01" max="168" step="0.25" inputmode="decimal" value="40"></div>
+      <div class="form-group"><label for="convert-weeks">Paid weeks per year</label><input id="convert-weeks" type="number" min="1" max="52" step="0.25" inputmode="decimal" value="52"></div>
+      <div class="form-group"><label for="convert-currency">Currency (no exchange conversion)</label><select id="convert-currency"><option value="USD">USD — US dollar</option><option value="GBP">GBP — British pound</option><option value="EUR">EUR — euro</option><option value="CAD">CAD — Canadian dollar</option><option value="AUD">AUD — Australian dollar</option></select></div>
+    </div>
+    <p role="alert" id="convert-error" hidden style="color:var(--red);margin-top:.75rem"></p>
+    <div class="btn-row mt-3"><button type="submit" class="btn btn-primary btn-lg">Calculate pay</button><button type="button" id="convert-reset" class="btn btn-ghost">Reset</button></div>
+  </form>
+  <section class="card mt-3" id="convert-results" aria-live="polite">
+    <h2>Your gross pay conversion</h2><p id="conv-assumption">40 paid hours per week × 52 paid weeks per year</p>
+    <div class="converter-primary">
+      <div class="stat-card"><div class="stat-label">Annual gross pay</div><div class="stat-value" id="conv-annual">$60,000.00</div></div>
+      <div class="stat-card" style="border-color:var(--accent)"><div class="stat-label">Equivalent hourly gross pay</div><div class="stat-value" id="conv-hourly">$28.85</div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Average per calendar month</div><div class="stat-value" id="conv-monthly">$5,000.00</div></div>
+      <div class="stat-card"><div class="stat-label">Per paid week</div><div class="stat-value" id="conv-weekly">$1,153.85</div></div>
+      <div class="stat-card"><div class="stat-label">Per two paid weeks</div><div class="stat-value" id="conv-biweekly">$2,307.69</div></div>
+      <div class="stat-card"><div class="stat-label">Per paid minute</div><div class="stat-value" id="conv-minute">$0.48</div></div>
+    </div>
+    <p style="margin-top:1rem;">Annual paid hours: <strong id="conv-paid-hours">2,080</strong>. These are estimates of gross earnings; actual pay schedules, overtime, bonuses and deductions may differ.</p>
+    <p><a href="/">Track earnings while you work with Money Stopwatch</a> · <a href="/paycheck-calculator/">Estimate your US take-home pay by state</a></p>
+  </section>
+  <section class="card mt-3"><h2>Quick salary and hourly pay examples</h2><p>Choose an example to load it into the calculator. Each uses 40 paid hours per week and 52 paid weeks, before tax.</p>
+  <div class="converter-example-grid">
+    <button type="button" class="btn btn-ghost" data-example-mode="hourly" data-example-pay="25"><strong>$25 an hour</strong>$52,000 a year</button>
+    <button type="button" class="btn btn-ghost" data-example-mode="hourly" data-example-pay="30"><strong>$30 an hour</strong>$62,400 a year</button>
+    <button type="button" class="btn btn-ghost" data-example-mode="annual" data-example-pay="50000"><strong>$50,000 a year</strong>$24.04 an hour</button>
+    <button type="button" class="btn btn-ghost" data-example-mode="annual" data-example-pay="60000"><strong>$60,000 a year</strong>$28.85 an hour</button>
+    <button type="button" class="btn btn-ghost" data-example-mode="annual" data-example-pay="100000"><strong>$100,000 a year</strong>$48.08 an hour</button>
+  </div>
+  </section>
+  <section class="card mt-3"><h2>How much does a different work schedule change your pay?</h2><p>A salary alone doesn't tell you how much an hour of work is worth. Compare the same $60,000 annual gross earnings across different paid-hour patterns.</p>
+  <div class="converter-table-wrap"><table class="results-table"><thead><tr><th>Paid hours/week</th><th>Paid weeks</th><th>Equivalent hourly</th></tr></thead><tbody><tr><td>40</td><td>52</td><td>$28.85</td></tr><tr><td>37.5</td><td>52</td><td>$30.77</td></tr><tr><td>35</td><td>52</td><td>$32.97</td></tr><tr><td>40</td><td>48</td><td>$31.25</td></tr></tbody></table></div>
+  <p>For an hourly worker earning $25, four unpaid weeks at 40 hours would instead reduce predicted annual pay from $52,000 to $48,000. If you're salaried, enter the gross amount you actually receive, not an assumed salary before unpaid leave.</p></section>
+  <section class="card mt-3"><h2>How to convert pay</h2><p><strong>Salary → hourly:</strong> annual gross pay ÷ (paid hours per week × paid weeks per year).</p><p><strong>Hourly → salary:</strong> hourly gross rate × paid hours per week × paid weeks per year.</p><p>Monthly gross pay is annual pay divided by 12; actual weekly or fortnightly deposits depend on the employer's schedule.</p><p>For extra hours at a premium rate, use the <a href="/overtime-calculator.html">overtime calculator</a>. Comparing a raise? Use the <a href="/pay-raise-calculator.html">pay raise calculator</a> and <a href="/salary-negotiation-email.html">salary negotiation email templates</a>.</p></section>
+</div></main>
+<div id="site-footer-slot"></div>
+<script src="js/components.js?v=timecard-1"></script>
+<script src="js/salary-converter.js?v=20261230"></script>
+</body></html>
