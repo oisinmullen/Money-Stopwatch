@@ -1,0 +1,149 @@
+name: Isolated verified state paycheck restoration
+on:
+  push:
+    branches: ['qa/verified-state-paychecks-20261230']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'oisinmullen/Money-Stopwatch' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ca9a1793527138740d55d011caee0fb1a33829be
+          persist-credentials: false
+      - name: Run real Chrome against exact candidate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ca9a1793527138740d55d011caee0fb1a33829be"
+          google-chrome --version
+          chromedriver --version
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/msw-web.log 2>&1 &
+          WEB_PID=$!
+          chromedriver --port=9515 --allowed-ips=127.0.0.1 >/tmp/msw-driver.log 2>&1 &
+          DRIVER_PID=$!
+          trap 'kill "$DRIVER_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import json,time,urllib.request,urllib.error
+          root='http://127.0.0.1:9515'
+          site='http://localhost:8765'
+          def call(method,path,data=None):
+              req=urllib.request.Request(root+path,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'},method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      result=json.load(res)
+              except urllib.error.HTTPError as error:
+                  detail=json.loads(error.read()).get('value',{}).get('message','')
+                  raise RuntimeError(f'Local WebDriver {path}: {detail[:300]}') from None
+              return result.get('value')
+          for _ in range(40):
+              try:
+                  call('GET','/status')
+                  urllib.request.urlopen(site, timeout=2).close()
+                  break
+              except Exception:
+                  time.sleep(.25)
+          else:
+              raise RuntimeError('Local test servers unavailable')
+          session=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','pageLoadStrategy':'eager','goog:chromeOptions':{'args':['--headless=new','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],'binary':'/usr/bin/google-chrome'}}}})
+          sid='/session/'+session['sessionId']
+          def post(path,data): return call('POST',sid+path,data)
+          def js(script,args=[]): return post('/execute/sync',{'script':script,'args':args})
+          def nav(path): post('/url',{'url':site+path})
+          def click(css):
+              js("document.querySelector(arguments[0]).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}); return true;",[css])
+              for _ in range(20):
+                  hit=js("let e=document.querySelector(arguments[0]),r=e.getClientRects()[0],h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {ok:!!h&&(h===e||e.contains(h)),top:h?h.tagName:'none',cls:h?String(h.className).slice(0,120):'',rect:[r.left,r.top,r.width,r.height]};",[css])
+                  if hit['ok']: break
+                  time.sleep(.1)
+              assert hit['ok'],(css,hit)
+              id=post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+              post('/element/'+id+'/click',{})
+          def elem(css):
+              return post('/element',{'using':'css selector','value':css})['element-6066-11e4-a52e-4f735466cecf']
+          def fill(css,value):
+              eid=elem(css)
+              post('/element/'+eid+'/clear',{})
+              if value!='': post('/element/'+eid+'/value',{'text':value})
+          def choose(css,value):
+              index=js("return Array.from(document.querySelector(arguments[0]).options).findIndex(o=>o.value===arguments[1])",[css,value])
+              eid=elem(css)
+              click(css)
+              post('/element/'+eid+'/value',{'text':'\uE011'+'\uE015'*index+'\uE007'})
+              actual=js('return document.querySelector(arguments[0]).value',[css])
+              assert actual==value,(css,value,actual)
+          def visible(css):
+              return js("let e=document.querySelector(arguments[0]); return e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0",[css])
+          def txt(css): return js("return document.querySelector(arguments[0]).innerText",[css])
+          def calc(): click('#btn-calc-tx')
+          def set_value(css,value):
+              js("let e=document.querySelector(arguments[0]); e.value=arguments[1]; e.dispatchEvent(new Event('input',{bubbles:true}));",[css,value])
+          try:
+              post('/goog/cdp/execute',{'cmd':'Network.enable','params':{}})
+              post('/goog/cdp/execute',{'cmd':'Network.setBlockedURLs','params':{'urls':['https://*']}})
+              for width,height in [(1280,900),(390,844)]:
+                  post('/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<500}})
+                  nav('/paycheck-calculator/')
+                  assert '30 states have verified 2026 estimates; 28 also have 2027 estimates' in txt('main')
+                  assert js('return document.querySelectorAll(".state-card").length')==50
+                  assert js('return document.querySelectorAll(".state-card .badge").length')==30
+                  assert js('return document.documentElement.scrollWidth<=innerWidth+2')
+                  links=js('return Array.from(document.querySelectorAll(".state-card"),e=>({href:e.href,active:!!e.querySelector(".badge")}))')
+                  active=[x['href'].split('/')[-1] for x in links if x['active']]
+                  if width==1280:
+                      for item in links:
+                          with urllib.request.urlopen(item['href'],timeout=5) as resp:
+                              html=resp.read().decode()
+                              if item['active']:
+                                  assert 'paycheck-state-data' in html and 'paycheck-estimator.js' in html and 'data-paycheck-verified' in html
+                              else:
+                                  assert 'Tax rates under review' in html and 'btn-calc-' not in html
+                      print('PASS 50 existing routes (30 active, 20 held)',flush=True)
+                      subset=active
+                  else:
+                      subset=['texas.html','florida.html','california.html','illinois.html','alaska.html','new-jersey.html','colorado.html','washington.html','georgia.html']
+                  for slug in subset:
+                      nav('/paycheck-calculator/'+slug)
+                      assert js('return document.documentElement.scrollWidth<=innerWidth+2'),slug
+                      assert js('return !document.querySelector("#paycheck-rate-notice")'),slug
+                      years=js('return Array.from(document.querySelectorAll("#tx-year option"),e=>e.value)')
+                      rows=js('return Array.from(document.querySelectorAll("main table tbody tr"),r=>Array.from(r.cells,c=>c.innerText))')
+                      expected={r[0]:r[-1] for r in rows}
+                      for year in years:
+                          set_value('#tx-year',year)
+                          fill('#tx-gross','5000')
+                          calc()
+                          assert txt('#tx-result-year')==year and txt('#r-tx-net')==expected[year],(slug,year,txt('#r-tx-net'),expected[year])
+                          assert js('return document.documentElement.scrollWidth<=innerWidth+2'),slug
+                      if slug=='texas.html':
+                          set_value('#tx-year','2027');calc()
+                          assert txt('#r-tx-net')=='$4,204.83'
+                          fill('#tx-401k','100');calc()
+                          assert visible('#tx-error') and not visible('#tx-results')
+                          fill('#tx-401k','0');calc()
+                          assert visible('#tx-results') and not visible('#tx-error')
+                          click('#btn-reset-tx')
+                          assert not visible('#tx-results') and not visible('#tx-error')
+                      if slug=='california.html':
+                          set_value('#tx-year','2027');calc()
+                          assert txt('#r-tx-net')=='$4,003.74' and 'California State Disability Insurance' in txt('#b-tx-payroll-rows')
+                      if slug=='alaska.html':
+                          set_value('#tx-year','2027');fill('#tx-401k','10');calc()
+                          assert txt('#r-tx-net')=='$3,742.33' and '-$22.50' in txt('#b-tx-payroll-rows')
+                      if slug=='illinois.html':
+                          set_value('#tx-year','2027');calc()
+                          assert txt('#r-tx-net')=='$3,969.81'
+                      if slug=='colorado.html':
+                          set_value('#tx-year','2027');calc()
+                          assert txt('#r-tx-net')=='$4,041.85'
+                  nav('/overtime-calculator.html')
+                  fill('#hourly-rate','20');fill('#regular-hours','40');fill('#overtime-hours','10')
+                  click('#btn-calc-ot')
+                  assert txt('#res-total')=='$1,100.00'
+                  print(f'PASS {width}x{height}: {len(subset)} active state calculators, all supported years, sample values and overflow, overtime unaffected',flush=True)
+          finally:
+              call('DELETE',sid)
+          PY
