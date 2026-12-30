@@ -16,15 +16,15 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <meta name="description" content="Free Nebraska paycheck calculator. Estimate take-home pay after federal income tax, FICA, and Nebraska state income tax. 2026 tax rates, instant results.">
+  <meta name="description" content="Nebraska Paycheck Calculator. Tax-rate review in progress; current estimates temporarily unavailable. Official federal and state tax resources.">
   <meta property="og:title" content="Nebraska Paycheck Calculator | MoneyStopwatch">
-  <meta property="og:description" content="Free Nebraska paycheck calculator. Estimate take-home pay after federal income tax, FICA, and Nebraska state income tax. 2026 tax rates, instant results.">
+  <meta property="og:description" content="Nebraska Paycheck Calculator. Tax-rate review in progress; current estimates temporarily unavailable. Official federal and state tax resources.">
   <meta property="og:url" content="https://moneystopwatch.com/paycheck-calculator/nebraska.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://moneystopwatch.com/assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Nebraska Paycheck Calculator | MoneyStopwatch">
-  <meta name="twitter:description" content="Free Nebraska paycheck calculator. Estimate take-home pay after federal income tax, FICA, and Nebraska state income tax. 2026 tax rates, instant results.">
+  <meta name="twitter:description" content="Nebraska Paycheck Calculator. Tax-rate review in progress; current estimates temporarily unavailable. Official federal and state tax resources.">
   <link rel="canonical" href="https://moneystopwatch.com/paycheck-calculator/nebraska.html">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/timecard.css?v=1">
@@ -35,175 +35,19 @@
   <div class="container">
     <div class="page-hero">
       <h1>Nebraska Paycheck Calculator</h1>
-      <p>Calculate your Nebraska take-home pay after federal taxes, FICA, and Nebraska state income tax.</p>
+      <p>Current paycheck estimates for this state are temporarily unavailable.</p>
     </div>
-    <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem;">
-      <a href="/paycheck-calculator/" class="btn btn-ghost btn-sm">&#8592; All States</a>
-      <select onchange="if(this.value)location.href=this.value" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:inherit;font-size:.875rem;padding:.45rem .85rem;cursor:pointer;outline:none;">
-        <option value="alabama.html">Alabama</option>
-        <option value="alaska.html">Alaska</option>
-        <option value="arizona.html">Arizona</option>
-        <option value="arkansas.html">Arkansas</option>
-        <option value="california.html">California</option>
-        <option value="colorado.html">Colorado</option>
-        <option value="connecticut.html">Connecticut</option>
-        <option value="delaware.html">Delaware</option>
-        <option value="florida.html">Florida</option>
-        <option value="georgia.html">Georgia</option>
-        <option value="hawaii.html">Hawaii</option>
-        <option value="idaho.html">Idaho</option>
-        <option value="illinois.html">Illinois</option>
-        <option value="indiana.html">Indiana</option>
-        <option value="iowa.html">Iowa</option>
-        <option value="kansas.html">Kansas</option>
-        <option value="kentucky.html">Kentucky</option>
-        <option value="louisiana.html">Louisiana</option>
-        <option value="maine.html">Maine</option>
-        <option value="maryland.html">Maryland</option>
-        <option value="massachusetts.html">Massachusetts</option>
-        <option value="michigan.html">Michigan</option>
-        <option value="minnesota.html">Minnesota</option>
-        <option value="mississippi.html">Mississippi</option>
-        <option value="missouri.html">Missouri</option>
-        <option value="montana.html">Montana</option>
-        <option value="nebraska.html" selected>Nebraska</option>
-        <option value="nevada.html">Nevada</option>
-        <option value="new-hampshire.html">New Hampshire</option>
-        <option value="new-jersey.html">New Jersey</option>
-        <option value="new-mexico.html">New Mexico</option>
-        <option value="new-york.html">New York</option>
-        <option value="north-carolina.html">North Carolina</option>
-        <option value="north-dakota.html">North Dakota</option>
-        <option value="ohio.html">Ohio</option>
-        <option value="oklahoma.html">Oklahoma</option>
-        <option value="oregon.html">Oregon</option>
-        <option value="pennsylvania.html">Pennsylvania</option>
-        <option value="rhode-island.html">Rhode Island</option>
-        <option value="south-carolina.html">South Carolina</option>
-        <option value="south-dakota.html">South Dakota</option>
-        <option value="tennessee.html">Tennessee</option>
-        <option value="texas.html">Texas</option>
-        <option value="utah.html">Utah</option>
-        <option value="vermont.html">Vermont</option>
-        <option value="virginia.html">Virginia</option>
-        <option value="washington.html">Washington</option>
-        <option value="west-virginia.html">West Virginia</option>
-        <option value="wisconsin.html">Wisconsin</option>
-        <option value="wyoming.html">Wyoming</option>
-      </select>
-    </div>
-    <div class="card calculator-card">
-      <h2 style="font-size:1.1rem;margin-bottom:1.25rem;">Enter Your Gross Pay</h2>
-      <div class="form-grid">
-        <div class="form-group"><label for="ne-gross">Gross Pay ($)</label><input type="number" id="ne-gross" placeholder="e.g. 4500" min="0" step="0.01"></div>
-        <div class="form-group"><label for="ne-freq">Pay Frequency</label><select id="ne-freq"><option value="52">Weekly (52×/year)</option><option value="26">Bi-weekly (26×/year)</option><option value="24">Semi-monthly (24×/year)</option><option value="12" selected>Monthly (12×/year)</option></select></div>
-        <div class="form-group"><label for="ne-status">Filing Status</label><select id="ne-status"><option value="single">Single</option><option value="married">Married Filing Jointly</option><option value="hoh">Head of Household</option></select></div>
-        <div class="form-group"><label for="ne-401k">401(k) Contribution (%)</label><input type="number" id="ne-401k" placeholder="e.g. 6" min="0" max="23" step="0.5" value="0"></div>
-      </div>
-      <div class="btn-row mt-3">
-        <button class="btn btn-primary btn-lg" id="btn-calc-ne">Calculate Take-Home</button>
-        <button class="btn btn-ghost" id="btn-reset-ne">Reset</button>
-      </div>
-    </div>
-    <div class="card mt-3" id="ne-results" style="display:none;">
-      <h3 style="margin-bottom:1.25rem;">Your Nebraska Paycheck Breakdown</h3>
-      <div class="stats-row">
-        <div class="stat-card"><div class="stat-label">Gross Pay</div><div class="stat-value" id="r-ne-gross">—</div></div>
-        <div class="stat-card"><div class="stat-label">Total Deductions</div><div class="stat-value" style="color:var(--red);" id="r-ne-ded">—</div></div>
-        <div class="stat-card" style="border-color:rgba(16,185,129,.35);"><div class="stat-label" style="color:var(--accent);">Net Take-Home</div><div class="stat-value" style="color:var(--accent);" id="r-ne-net">—</div></div>
-      </div>
-      <div class="breakdown-section">
-        <div class="breakdown-row"><span class="row-label">Gross Pay</span><span class="row-value" id="b-ne-gross">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Federal Income Tax</span><span class="row-value" id="b-ne-fed">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Social Security (6.2%)</span><span class="row-value" id="b-ne-ss">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Medicare (1.45%)</span><span class="row-value" id="b-ne-mc">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Nebraska State Income Tax</span><span class="row-value" id="b-ne-state">—</span></div>
-        <div class="breakdown-row deduction" id="b-ne-401k-row" style="display:none;"><span class="row-label">401(k) Contribution</span><span class="row-value" id="b-ne-401k">—</span></div>
-        <div class="breakdown-row total"><span class="row-label">Net Take-Home Pay</span><span class="row-value" id="b-ne-net">—</span></div>
-      </div>
-      <div style="margin-top:1.25rem;padding:1rem;background:rgba(16,185,129,.04);border-radius:var(--radius);border:1px solid rgba(16,185,129,.15);">
-        <p style="font-size:.82rem;color:var(--muted);margin:0;"><strong style="color:var(--accent);">Note:</strong> Estimates based on 2026 tax rates. Results are for informational purposes only and not tax advice.</p>
-      </div>
-    </div>
-    <div class="card mt-3">
-      <h2 style="font-size:1.15rem;margin-bottom:.75rem;">Nebraska Tax Brackets 2026</h2>
-      <table class="results-table"><thead><tr style="color:var(--muted);font-size:.8rem;"><td>Income (Single)</td><td>Rate</td></tr></thead><tbody>
-        <tr><td>$0 – $3,700</td><td>2.46%</td></tr>
-        <tr><td>$3,701 – $22,170</td><td>3.51%</td></tr>
-        <tr><td>$22,171 – $32,210</td><td>5.01%</td></tr>
-        <tr><td>Over $32,210</td><td>6.64%</td></tr>
-      </tbody></table>
-    </div>
+    <section class="card" aria-labelledby="paycheck-review-title" style="border-top:4px solid var(--accent);margin-bottom:1.5rem;">
+      <h2 id="paycheck-review-title">Tax rates under review</h2>
+      <p>We found outdated federal inputs and are reviewing the state tax assumptions before restoring paycheck estimates. The old figures are not reliable for 2026 or 2027.</p>
+      <p>For a current federal withholding estimate, use the <a href="https://www.irs.gov/individuals/tax-withholding-estimator">IRS Tax Withholding Estimator</a>. For state and local tax rules, consult your <a href="https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites">state tax authority</a> or payroll provider.</p>
+      <p style="margin-bottom:0;">Our <a href="/overtime-calculator.html">gross overtime calculator</a> and <a href="/">money stopwatch</a> remain available for pre-tax pay calculations.</p>
+    </section>
+    <p><a href="/paycheck-calculator/" class="btn btn-ghost btn-sm">&#8592; All States</a></p>
   </div>
 </main>
 <div id="site-footer-slot"></div>
 <script src="../js/components.js?v=timecard-1"></script>
-<script>
-(function () {
-  'use strict';
-  var FEDERAL_STD_DED = { single: 15000, married: 30000, hoh: 22500 };
-  var FEDERAL_BRACKETS = {
-    single:  [[11925,0.10],[48475,0.12],[103350,0.22],[197300,0.24],[250525,0.32],[626350,0.35],[Infinity,0.37]],
-    married: [[23850,0.10],[96950,0.12],[206700,0.22],[394600,0.24],[501050,0.32],[751600,0.35],[Infinity,0.37]],
-    hoh:     [[17000,0.10],[64850,0.12],[103350,0.22],[197300,0.24],[250500,0.32],[626350,0.35],[Infinity,0.37]]
-  };
-  var NE_STD_DED = { single: 7900, married: 15800, hoh: 7900 };
-  var NE_BRACKETS = {
-    single:  [[3700,0.0246],[22170,0.0351],[32210,0.0501],[Infinity,0.0664]],
-    married: [[7390,0.0246],[44340,0.0351],[64430,0.0501],[Infinity,0.0664]],
-    hoh:     [[3700,0.0246],[22170,0.0351],[32210,0.0501],[Infinity,0.0664]]
-  };
-  function calcBracketTax(income, brackets) {
-    var tax = 0, prev = 0;
-    for (var i = 0; i < brackets.length; i++) {
-      var cap = brackets[i][0], rate = brackets[i][1];
-      if (income <= prev) break;
-      tax += (Math.min(income, cap) - prev) * rate;
-      prev = cap;
-      if (income <= cap) break;
-    }
-    return tax;
-  }
-  document.getElementById('btn-calc-ne').addEventListener('click', calculate);
-  document.getElementById('btn-reset-ne').addEventListener('click', resetForm);
-  function calculate() {
-    var gross  = parseFloat(document.getElementById('ne-gross').value);
-    var freq   = parseInt(document.getElementById('ne-freq').value);
-    var status = document.getElementById('ne-status').value;
-    var k401   = parseFloat(document.getElementById('ne-401k').value) || 0;
-    if (isNaN(gross) || gross <= 0) return;
-    var annual     = gross * freq;
-    var k401Amt    = annual * (k401 / 100);
-    var fedTaxable = Math.max(0, annual - k401Amt - FEDERAL_STD_DED[status]);
-    var fedTax     = calcBracketTax(fedTaxable, FEDERAL_BRACKETS[status]);
-    var ss         = Math.min(annual, 176100) * 0.062;
-    var medicare   = annual * 0.0145;
-    var neTaxable  = Math.max(0, annual - k401Amt - NE_STD_DED[status]);
-    var stateT     = calcBracketTax(neTaxable, NE_BRACKETS[status]);
-    var totalDed   = fedTax + ss + medicare + stateT + k401Amt;
-    var netAnnual  = annual - totalDed;
-    var div = function (v) { return v / freq; };
-    var fmt = function (v) { return MS.formatCurrency(v, 'USD'); };
-    var neg = function (v) { return '-' + fmt(div(v)); };
-    document.getElementById('r-ne-gross').textContent = fmt(div(annual));
-    document.getElementById('r-ne-ded').textContent   = '-' + fmt(div(totalDed));
-    document.getElementById('r-ne-net').textContent   = fmt(div(netAnnual));
-    document.getElementById('b-ne-gross').textContent = fmt(div(annual));
-    document.getElementById('b-ne-fed').textContent   = neg(fedTax);
-    document.getElementById('b-ne-ss').textContent    = neg(ss);
-    document.getElementById('b-ne-mc').textContent    = neg(medicare);
-    document.getElementById('b-ne-state').textContent = neg(stateT);
-    document.getElementById('b-ne-net').textContent   = fmt(div(netAnnual));
-    if (k401 > 0) { document.getElementById('b-ne-401k-row').style.display = 'flex'; document.getElementById('b-ne-401k').textContent = neg(k401Amt); } else { document.getElementById('b-ne-401k-row').style.display = 'none'; }
-    document.getElementById('ne-results').style.display = 'block';
-    document.getElementById('ne-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-  function resetForm() {
-    document.getElementById('ne-gross').value = '';
-    document.getElementById('ne-401k').value = '0';
-    document.getElementById('ne-results').style.display = 'none';
-  }
-})();
-</script>
+
 </body>
 </html>

@@ -16,15 +16,15 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <meta name="description" content="Free Montana paycheck calculator. Estimate take-home pay after federal income tax, FICA, and Montana state income tax. 2026 tax rates, instant results.">
+  <meta name="description" content="Montana Paycheck Calculator. Tax-rate review in progress; current estimates temporarily unavailable. Official federal and state tax resources.">
   <meta property="og:title" content="Montana Paycheck Calculator | MoneyStopwatch">
-  <meta property="og:description" content="Free Montana paycheck calculator. Estimate take-home pay after federal income tax, FICA, and Montana state income tax. 2026 tax rates, instant results.">
+  <meta property="og:description" content="Montana Paycheck Calculator. Tax-rate review in progress; current estimates temporarily unavailable. Official federal and state tax resources.">
   <meta property="og:url" content="https://moneystopwatch.com/paycheck-calculator/montana.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://moneystopwatch.com/assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Montana Paycheck Calculator | MoneyStopwatch">
-  <meta name="twitter:description" content="Free Montana paycheck calculator. Estimate take-home pay after federal income tax, FICA, and Montana state income tax. 2026 tax rates, instant results.">
+  <meta name="twitter:description" content="Montana Paycheck Calculator. Tax-rate review in progress; current estimates temporarily unavailable. Official federal and state tax resources.">
   <link rel="canonical" href="https://moneystopwatch.com/paycheck-calculator/montana.html">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/timecard.css?v=1">
@@ -35,169 +35,19 @@
   <div class="container">
     <div class="page-hero">
       <h1>Montana Paycheck Calculator</h1>
-      <p>Calculate your Montana take-home pay after federal taxes, FICA, and Montana state income tax.</p>
+      <p>Current paycheck estimates for this state are temporarily unavailable.</p>
     </div>
-    <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem;">
-      <a href="/paycheck-calculator/" class="btn btn-ghost btn-sm">&#8592; All States</a>
-      <select onchange="if(this.value)location.href=this.value" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:inherit;font-size:.875rem;padding:.45rem .85rem;cursor:pointer;outline:none;">
-        <option value="alabama.html">Alabama</option>
-        <option value="alaska.html">Alaska</option>
-        <option value="arizona.html">Arizona</option>
-        <option value="arkansas.html">Arkansas</option>
-        <option value="california.html">California</option>
-        <option value="colorado.html">Colorado</option>
-        <option value="connecticut.html">Connecticut</option>
-        <option value="delaware.html">Delaware</option>
-        <option value="florida.html">Florida</option>
-        <option value="georgia.html">Georgia</option>
-        <option value="hawaii.html">Hawaii</option>
-        <option value="idaho.html">Idaho</option>
-        <option value="illinois.html">Illinois</option>
-        <option value="indiana.html">Indiana</option>
-        <option value="iowa.html">Iowa</option>
-        <option value="kansas.html">Kansas</option>
-        <option value="kentucky.html">Kentucky</option>
-        <option value="louisiana.html">Louisiana</option>
-        <option value="maine.html">Maine</option>
-        <option value="maryland.html">Maryland</option>
-        <option value="massachusetts.html">Massachusetts</option>
-        <option value="michigan.html">Michigan</option>
-        <option value="minnesota.html">Minnesota</option>
-        <option value="mississippi.html">Mississippi</option>
-        <option value="missouri.html">Missouri</option>
-        <option value="montana.html" selected>Montana</option>
-        <option value="nebraska.html">Nebraska</option>
-        <option value="nevada.html">Nevada</option>
-        <option value="new-hampshire.html">New Hampshire</option>
-        <option value="new-jersey.html">New Jersey</option>
-        <option value="new-mexico.html">New Mexico</option>
-        <option value="new-york.html">New York</option>
-        <option value="north-carolina.html">North Carolina</option>
-        <option value="north-dakota.html">North Dakota</option>
-        <option value="ohio.html">Ohio</option>
-        <option value="oklahoma.html">Oklahoma</option>
-        <option value="oregon.html">Oregon</option>
-        <option value="pennsylvania.html">Pennsylvania</option>
-        <option value="rhode-island.html">Rhode Island</option>
-        <option value="south-carolina.html">South Carolina</option>
-        <option value="south-dakota.html">South Dakota</option>
-        <option value="tennessee.html">Tennessee</option>
-        <option value="texas.html">Texas</option>
-        <option value="utah.html">Utah</option>
-        <option value="vermont.html">Vermont</option>
-        <option value="virginia.html">Virginia</option>
-        <option value="washington.html">Washington</option>
-        <option value="west-virginia.html">West Virginia</option>
-        <option value="wisconsin.html">Wisconsin</option>
-        <option value="wyoming.html">Wyoming</option>
-      </select>
-    </div>
-    <div class="card calculator-card">
-      <h2 style="font-size:1.1rem;margin-bottom:1.25rem;">Enter Your Gross Pay</h2>
-      <div class="form-grid">
-        <div class="form-group"><label for="mt-gross">Gross Pay ($)</label><input type="number" id="mt-gross" placeholder="e.g. 4500" min="0" step="0.01"></div>
-        <div class="form-group"><label for="mt-freq">Pay Frequency</label><select id="mt-freq"><option value="52">Weekly (52×/year)</option><option value="26">Bi-weekly (26×/year)</option><option value="24">Semi-monthly (24×/year)</option><option value="12" selected>Monthly (12×/year)</option></select></div>
-        <div class="form-group"><label for="mt-status">Filing Status</label><select id="mt-status"><option value="single">Single</option><option value="married">Married Filing Jointly</option><option value="hoh">Head of Household</option></select></div>
-        <div class="form-group"><label for="mt-401k">401(k) Contribution (%)</label><input type="number" id="mt-401k" placeholder="e.g. 6" min="0" max="23" step="0.5" value="0"></div>
-      </div>
-      <div class="btn-row mt-3">
-        <button class="btn btn-primary btn-lg" id="btn-calc-mt">Calculate Take-Home</button>
-        <button class="btn btn-ghost" id="btn-reset-mt">Reset</button>
-      </div>
-    </div>
-    <div class="card mt-3" id="mt-results" style="display:none;">
-      <h3 style="margin-bottom:1.25rem;">Your Montana Paycheck Breakdown</h3>
-      <div class="stats-row">
-        <div class="stat-card"><div class="stat-label">Gross Pay</div><div class="stat-value" id="r-mt-gross">—</div></div>
-        <div class="stat-card"><div class="stat-label">Total Deductions</div><div class="stat-value" style="color:var(--red);" id="r-mt-ded">—</div></div>
-        <div class="stat-card" style="border-color:rgba(16,185,129,.35);"><div class="stat-label" style="color:var(--accent);">Net Take-Home</div><div class="stat-value" style="color:var(--accent);" id="r-mt-net">—</div></div>
-      </div>
-      <div class="breakdown-section">
-        <div class="breakdown-row"><span class="row-label">Gross Pay</span><span class="row-value" id="b-mt-gross">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Federal Income Tax</span><span class="row-value" id="b-mt-fed">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Social Security (6.2%)</span><span class="row-value" id="b-mt-ss">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Medicare (1.45%)</span><span class="row-value" id="b-mt-mc">—</span></div>
-        <div class="breakdown-row deduction"><span class="row-label">Montana State Income Tax</span><span class="row-value" id="b-mt-state">—</span></div>
-        <div class="breakdown-row deduction" id="b-mt-401k-row" style="display:none;"><span class="row-label">401(k) Contribution</span><span class="row-value" id="b-mt-401k">—</span></div>
-        <div class="breakdown-row total"><span class="row-label">Net Take-Home Pay</span><span class="row-value" id="b-mt-net">—</span></div>
-      </div>
-      <div style="margin-top:1.25rem;padding:1rem;background:rgba(16,185,129,.04);border-radius:var(--radius);border:1px solid rgba(16,185,129,.15);">
-        <p style="font-size:.82rem;color:var(--muted);margin:0;"><strong style="color:var(--accent);">Note:</strong> Estimates based on 2026 tax rates. Results are for informational purposes only and not tax advice.</p>
-      </div>
-    </div>
-    <div class="card mt-3">
-      <h2 style="font-size:1.15rem;margin-bottom:.75rem;">Montana Tax Brackets 2026</h2>
-      <table class="results-table"><thead><tr style="color:var(--muted);font-size:.8rem;"><td>Income</td><td>Rate</td></tr></thead><tbody>
-        <tr><td>$0 – $20,500</td><td>4.7%</td></tr>
-        <tr><td>Over $20,500</td><td>5.9%</td></tr>
-      </tbody></table>
-    </div>
+    <section class="card" aria-labelledby="paycheck-review-title" style="border-top:4px solid var(--accent);margin-bottom:1.5rem;">
+      <h2 id="paycheck-review-title">Tax rates under review</h2>
+      <p>We found outdated federal inputs and are reviewing the state tax assumptions before restoring paycheck estimates. The old figures are not reliable for 2026 or 2027.</p>
+      <p>For a current federal withholding estimate, use the <a href="https://www.irs.gov/individuals/tax-withholding-estimator">IRS Tax Withholding Estimator</a>. For state and local tax rules, consult your <a href="https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites">state tax authority</a> or payroll provider.</p>
+      <p style="margin-bottom:0;">Our <a href="/overtime-calculator.html">gross overtime calculator</a> and <a href="/">money stopwatch</a> remain available for pre-tax pay calculations.</p>
+    </section>
+    <p><a href="/paycheck-calculator/" class="btn btn-ghost btn-sm">&#8592; All States</a></p>
   </div>
 </main>
 <div id="site-footer-slot"></div>
 <script src="../js/components.js?v=timecard-1"></script>
-<script>
-(function () {
-  'use strict';
-  var FEDERAL_STD_DED = { single: 15000, married: 30000, hoh: 22500 };
-  var FEDERAL_BRACKETS = {
-    single:  [[11925,0.10],[48475,0.12],[103350,0.22],[197300,0.24],[250525,0.32],[626350,0.35],[Infinity,0.37]],
-    married: [[23850,0.10],[96950,0.12],[206700,0.22],[394600,0.24],[501050,0.32],[751600,0.35],[Infinity,0.37]],
-    hoh:     [[17000,0.10],[64850,0.12],[103350,0.22],[197300,0.24],[250500,0.32],[626350,0.35],[Infinity,0.37]]
-  };
-  var MT_STD_DED = { single: 14600, married: 29200, hoh: 21900 };
-  var MT_BRACKETS = [[20500,0.047],[Infinity,0.059]];
-  function calcBracketTax(income, brackets) {
-    var tax = 0, prev = 0;
-    for (var i = 0; i < brackets.length; i++) {
-      var cap = brackets[i][0], rate = brackets[i][1];
-      if (income <= prev) break;
-      tax += (Math.min(income, cap) - prev) * rate;
-      prev = cap;
-      if (income <= cap) break;
-    }
-    return tax;
-  }
-  document.getElementById('btn-calc-mt').addEventListener('click', calculate);
-  document.getElementById('btn-reset-mt').addEventListener('click', resetForm);
-  function calculate() {
-    var gross  = parseFloat(document.getElementById('mt-gross').value);
-    var freq   = parseInt(document.getElementById('mt-freq').value);
-    var status = document.getElementById('mt-status').value;
-    var k401   = parseFloat(document.getElementById('mt-401k').value) || 0;
-    if (isNaN(gross) || gross <= 0) return;
-    var annual     = gross * freq;
-    var k401Amt    = annual * (k401 / 100);
-    var fedTaxable = Math.max(0, annual - k401Amt - FEDERAL_STD_DED[status]);
-    var fedTax     = calcBracketTax(fedTaxable, FEDERAL_BRACKETS[status]);
-    var ss         = Math.min(annual, 176100) * 0.062;
-    var medicare   = annual * 0.0145;
-    var mtTaxable  = Math.max(0, annual - k401Amt - MT_STD_DED[status]);
-    var stateT     = calcBracketTax(mtTaxable, MT_BRACKETS);
-    var totalDed   = fedTax + ss + medicare + stateT + k401Amt;
-    var netAnnual  = annual - totalDed;
-    var div = function (v) { return v / freq; };
-    var fmt = function (v) { return MS.formatCurrency(v, 'USD'); };
-    var neg = function (v) { return '-' + fmt(div(v)); };
-    document.getElementById('r-mt-gross').textContent = fmt(div(annual));
-    document.getElementById('r-mt-ded').textContent   = '-' + fmt(div(totalDed));
-    document.getElementById('r-mt-net').textContent   = fmt(div(netAnnual));
-    document.getElementById('b-mt-gross').textContent = fmt(div(annual));
-    document.getElementById('b-mt-fed').textContent   = neg(fedTax);
-    document.getElementById('b-mt-ss').textContent    = neg(ss);
-    document.getElementById('b-mt-mc').textContent    = neg(medicare);
-    document.getElementById('b-mt-state').textContent = neg(stateT);
-    document.getElementById('b-mt-net').textContent   = fmt(div(netAnnual));
-    if (k401 > 0) { document.getElementById('b-mt-401k-row').style.display = 'flex'; document.getElementById('b-mt-401k').textContent = neg(k401Amt); } else { document.getElementById('b-mt-401k-row').style.display = 'none'; }
-    document.getElementById('mt-results').style.display = 'block';
-    document.getElementById('mt-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-  function resetForm() {
-    document.getElementById('mt-gross').value = '';
-    document.getElementById('mt-401k').value = '0';
-    document.getElementById('mt-results').style.display = 'none';
-  }
-})();
-</script>
+
 </body>
 </html>
