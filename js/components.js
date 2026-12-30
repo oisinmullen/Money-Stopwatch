@@ -273,7 +273,7 @@
   function showPaycheckRateNotice() {
     if (!/(?:^|\/)paycheck-calculator(?:\/|$)/.test(currentPath())) return;
     var container = document.querySelector('main .container');
-    if (!container || document.getElementById('paycheck-rate-notice')) return;
+    if (!container || document.getElementById('paycheck-rate-notice') || document.querySelector('main[data-paycheck-verified], #paycheck-review-title')) return;
     var notice = document.createElement('aside');
     notice.id = 'paycheck-rate-notice';
     notice.className = 'card';
