@@ -16,15 +16,15 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <meta name="description" content="Use our free Texas paycheck calculator to calculate your take-home pay after federal taxes. Texas has no state income tax. Instant results for 2026.">
+  <meta name="description" content="Estimate Texas take-home pay using official 2026 or 2027 federal tax brackets, Social Security and Medicare. Annualized estimate, not payroll withholding.">
   <meta property="og:title" content="Texas Paycheck Calculator | MoneyStopwatch">
-  <meta property="og:description" content="Use our free Texas paycheck calculator to calculate your take-home pay after federal taxes. Texas has no state income tax. Instant results for 2026.">
+  <meta property="og:description" content="Estimate Texas take-home pay using official 2026 or 2027 federal tax brackets, Social Security and Medicare. Annualized estimate, not payroll withholding.">
   <meta property="og:url" content="https://moneystopwatch.com/paycheck-calculator/texas.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://moneystopwatch.com/assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Texas Paycheck Calculator | MoneyStopwatch">
-  <meta name="twitter:description" content="Use our free Texas paycheck calculator to calculate your take-home pay after federal taxes. Texas has no state income tax. Instant results for 2026.">
+  <meta name="twitter:description" content="Estimate Texas take-home pay using official 2026 or 2027 federal tax brackets, Social Security and Medicare. Annualized estimate, not payroll withholding.">
   <link rel="canonical" href="https://moneystopwatch.com/paycheck-calculator/texas.html">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/timecard.css?v=1">
@@ -38,7 +38,7 @@
 
     <div class="page-hero">
       <h1>Texas Paycheck Calculator</h1>
-      <p>Texas has <strong style="color:var(--accent)">no state income tax</strong> — calculate your take-home pay after federal taxes and FICA only.</p>
+      <p>Texas has <strong style="color:var(--accent)">no state income tax</strong> — estimate your average take-home pay after federal income tax and employee payroll taxes for 2026 or 2027.</p>
     </div>
 
     <div class="card" style="border-color:var(--accent);background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(16,185,129,.02));margin-bottom:1.5rem;">
@@ -46,7 +46,7 @@
         <span style="font-size:2rem;">🤠</span>
         <div>
           <h2 style="font-size:1.1rem;margin-bottom:.25rem;">Texas Has No State Income Tax!</h2>
-          <p style="margin:0;font-size:.9rem;color:var(--muted);">Texas does not levy a state income tax on individual wages. You only pay federal income tax and FICA — keeping more money in your pocket.</p>
+          <p style="margin:0;font-size:.9rem;color:var(--muted);">Texas does not levy individual state income tax. This calculator models federal income tax, Social Security, Medicare and an optional traditional 401(k) contribution; other payroll deductions may apply.</p>
         </div>
       </div>
     </div>
@@ -108,8 +108,10 @@
     </div>
 
     <div class="card calculator-card">
-      <h2 style="font-size:1.1rem;margin-bottom:1.25rem;">Enter Your Gross Pay</h2>
+      <h2 style="font-size:1.1rem;margin-bottom:.75rem;">Enter Your Gross Pay</h2>
+      <p style="margin-bottom:1.25rem;">A simplified full-year estimate for one W-2 job using the regular standard deduction. For joint filing, assume no additional spousal income. Does not include credits, itemized deductions, overtime/tip deductions, insurance, other income, alternative minimum tax or catch-up contributions. This is not exact paycheck withholding.</p>
       <div class="form-grid">
+        <div class="form-group"><label for="tx-year">Tax year</label><select id="tx-year"><option value="2026" selected>2026</option><option value="2027">2027</option></select></div>
         <div class="form-group">
           <label for="tx-gross">Gross Pay ($)</label>
           <input type="number" id="tx-gross" placeholder="e.g. 5000" min="0" step="0.01">
@@ -132,10 +134,11 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="tx-401k">401(k) Contribution (%)</label>
-          <input type="number" id="tx-401k" placeholder="e.g. 6" min="0" max="23" step="0.5" value="0">
+          <label for="tx-401k">Traditional pre-tax 401(k) contribution (%)</label>
+          <input type="number" id="tx-401k" placeholder="e.g. 6" min="0" max="100" step="0.01" value="0">
         </div>
       </div>
+      <p id="tx-error" role="alert" style="display:none;color:var(--red);margin-top:.75rem;"></p>
       <div class="btn-row mt-3">
         <button class="btn btn-primary btn-lg" id="btn-calc-tx">Calculate Take-Home</button>
         <button class="btn btn-ghost" id="btn-reset-tx">Reset</button>
@@ -143,7 +146,7 @@
     </div>
 
     <div class="card mt-3" id="tx-results" style="display:none;">
-      <h3 style="margin-bottom:1.25rem;">Your Texas Paycheck Breakdown</h3>
+      <h3 style="margin-bottom:1.25rem;">Estimated Average Texas Paycheck — <span id="tx-result-year"></span></h3>
 
       <div class="stats-row">
         <div class="stat-card">
@@ -174,12 +177,12 @@
           <span class="row-value" id="b-tx-ss">—</span>
         </div>
         <div class="breakdown-row deduction">
-          <span class="row-label">Medicare (1.45%)</span>
+          <span class="row-label">Medicare (including additional tax, if applicable)</span>
           <span class="row-value" id="b-tx-mc">—</span>
         </div>
         <div class="breakdown-row" style="background:rgba(16,185,129,.05);border-radius:6px;padding:.6rem .5rem;">
           <span class="row-label" style="color:var(--accent);font-weight:600;">Texas State Income Tax</span>
-          <span class="row-value" style="color:var(--accent);">$0.00 — No State Tax!</span>
+          <span class="row-value" style="color:var(--accent);">$0.00 — No individual state income tax</span>
         </div>
         <div class="breakdown-row deduction" id="b-tx-401k-row" style="display:none;">
           <span class="row-label">401(k) Contribution</span>
@@ -192,20 +195,21 @@
       </div>
 
       <div style="margin-top:1.25rem;padding:1rem;background:rgba(16,185,129,.04);border-radius:var(--radius);border:1px solid rgba(16,185,129,.15);">
-        <p style="font-size:.82rem;color:var(--muted);margin:0;"><strong style="color:var(--accent);">Note:</strong> Estimates based on 2025 federal tax brackets and standard deduction. Results are for informational purposes only and not tax advice.</p>
+        <p style="font-size:.82rem;color:var(--muted);margin:0;"><strong style="color:var(--accent);">Note:</strong> The results spread estimated annual tax liability across the selected number of pay periods. Actual federal withholding varies with your W-4, timing and employer deductions. For current withholding, use the <a href="https://www.irs.gov/individuals/tax-withholding-estimator">IRS Tax Withholding Estimator</a>.</p>
       </div>
     </div>
 
     <div class="card mt-3">
-      <h2 style="font-size:1.15rem;margin-bottom:.75rem;">Texas Tax Overview</h2>
+      <h2 style="font-size:1.15rem;margin-bottom:.75rem;">Texas tax assumptions</h2>
       <table class="results-table">
         <tbody>
           <tr><td>Federal Income Tax</td><td>10% – 37% (progressive brackets)</td></tr>
-          <tr><td>Social Security</td><td>6.2% (up to $176,100 wage base)</td></tr>
-          <tr><td>Medicare</td><td>1.45% (+ 0.9% over $200k single)</td></tr>
-          <tr><td>Texas State Income Tax</td><td><strong style="color:var(--accent)">$0 — None!</strong></td></tr>
-        </tbody>
-      </table>
+          <tr><td>Social Security</td><td>6.2% (2026 base $184,500; 2027 base $192,300)</td></tr>
+          <tr><td>Medicare</td><td>1.45% plus 0.9% above $200,000 (single/head of household) or $250,000 (joint)</td></tr>
+          <tr><td>Texas State Income Tax</td><td><strong style="color:var(--accent)">$0 — No individual state income tax</strong></td></tr>
+        </tbody></table>
+      <p>Sources: <a href="https://www.irs.gov/irb/2025-45_IRB">IRS 2026 rates</a>, <a href="https://www.irs.gov/irb/2026-48_irb">IRS 2027 rates</a>, <a href="https://www.ssa.gov/oact/COLA/cbb.html">Social Security wage bases</a>, <a href="https://www.irs.gov/taxtopics/tc560">Additional Medicare Tax</a>, <a href="https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500">401(k) limits</a>, <a href="https://comptroller.texas.gov/taxes/property-tax/docs/96-298-25.pdf">Texas Constitution, Article VIII</a>.</p>
+
     </div>
 
   </div>
@@ -215,77 +219,49 @@
 
 <script src="../js/components.js?v=timecard-1"></script>
 <script>
-(function () {
-  'use strict';
-
-  var FEDERAL_STD_DED = { single: 15000, married: 30000, hoh: 22500 };
-  var FEDERAL_BRACKETS = {
-    single:  [[11925,0.10],[48475,0.12],[103350,0.22],[197300,0.24],[250525,0.32],[626350,0.35],[Infinity,0.37]],
-    married: [[23850,0.10],[96950,0.12],[206700,0.22],[394600,0.24],[501050,0.32],[751600,0.35],[Infinity,0.37]],
-    hoh:     [[17000,0.10],[64850,0.12],[103350,0.22],[197300,0.24],[250500,0.32],[626350,0.35],[Infinity,0.37]]
-  };
-
-  function calcBracketTax(income, brackets) {
-    var tax = 0, prev = 0;
-    for (var i = 0; i < brackets.length; i++) {
-      var cap = brackets[i][0], rate = brackets[i][1];
-      if (income <= prev) break;
-      tax += (Math.min(income, cap) - prev) * rate;
-      prev = cap;
-      if (income <= cap) break;
-    }
-    return tax;
+(function(){'use strict';
+const TAX = {
+  2026: {ded:{single:16100,married:32200,hoh:24150},ss:184500,limit:24500,caps:{single:[12400,50400,105700,201775,256225,640600],married:[24800,100800,211400,403550,512450,768700],hoh:[17700,67450,105700,201750,256200,640600]}},
+  2027: {ded:{single:16600,married:33200,hoh:24925},ss:192300,limit:25500,caps:{single:[12800,52025,109125,208325,264550,661375],married:[25600,104050,218250,416650,529100,793650],hoh:[18250,69650,109100,208300,264550,661350]}}
+};
+function computePay(year,gross,freq,status,kPct) {
+  const tax=TAX[year];
+  if(!tax||!Object.hasOwn(tax.ded,status)||![12,24,26,52].includes(freq)||!Number.isFinite(gross)||gross<=0||!Number.isFinite(kPct)||kPct<0||kPct>100) throw Error('Enter a valid gross pay, tax year, frequency, filing status and contribution percentage.');
+  const annual=gross*freq;
+  if(!Number.isFinite(annual)||annual>500000) throw Error('For this simplified model, annual gross pay must be at most $500,000.');
+  const k=annual*kPct/100;
+  if(k>tax.limit+1e-8) throw Error('Traditional 401(k) contributions must not exceed the $'+tax.limit.toLocaleString('en-US')+' regular annual limit. Adjust your percentage.');
+  const taxable=Math.max(0,annual-k-tax.ded[status]); 
+  const rates=[.10,.12,.22,.24,.32,.35,.37];
+  const caps=[...tax.caps[status],Infinity];
+  let fed=0,prev=0;
+  for(let i=0;i<caps.length;i++){if(taxable<=prev)break;fed+=(Math.min(taxable,caps[i])-prev)*rates[i];prev=caps[i];}
+  const ss=Math.min(annual,tax.ss)*.062;
+  const mc=annual*.0145+Math.max(0,annual-(status==='married'?250000:200000))*.009;
+  const totalDed=fed+ss+mc+k;
+  if(totalDed>annual)throw Error('Deductions exceed gross pay. Reduce the contribution percentage.');
+  return {annual,k,fed,ss,mc,totalDed,netAnnual:annual-totalDed};
+}
+  const $=id=>document.getElementById(id);
+  const fields=['tx-year','tx-gross','tx-freq','tx-status','tx-401k'];
+  function hide(){ $('tx-results').style.display='none'; $('tx-error').style.display='none'; $('tx-error').textContent=''; }
+  function calculate(){
+    hide();
+    try{
+      if(!$('tx-gross').value.trim()||!$('tx-401k').value.trim()) throw Error('Enter your gross pay and a contribution percentage (0 if none).');
+      const year=$('tx-year').value, freq=Number($('tx-freq').value), status=$('tx-status').value;
+      const a=computePay(year,Number($('tx-gross').value),freq,status,Number($('tx-401k').value));
+      const fmt=v=>MS.formatCurrency(v/freq,'USD'), neg=v=>'-'+fmt(v);
+      $('tx-result-year').textContent=year;
+      $('r-tx-gross').textContent=fmt(a.annual); $('r-tx-ded').textContent=neg(a.totalDed); $('r-tx-net').textContent=fmt(a.netAnnual);
+      $('b-tx-gross').textContent=fmt(a.annual); $('b-tx-fed').textContent=neg(a.fed); $('b-tx-ss').textContent=neg(a.ss); $('b-tx-mc').textContent=neg(a.mc); $('b-tx-net').textContent=fmt(a.netAnnual);
+      $('b-tx-401k-row').style.display=a.k>0?'flex':'none'; $('b-tx-401k').textContent=neg(a.k);
+      $('tx-results').style.display='block';
+    } catch(e){$('tx-error').textContent=e.message; $('tx-error').style.display='block';}
   }
-
-  document.getElementById('btn-calc-tx').addEventListener('click', calculate);
-  document.getElementById('btn-reset-tx').addEventListener('click', resetForm);
-
-  function calculate() {
-    var gross  = parseFloat(document.getElementById('tx-gross').value);
-    var freq   = parseInt(document.getElementById('tx-freq').value);
-    var status = document.getElementById('tx-status').value;
-    var k401   = parseFloat(document.getElementById('tx-401k').value) || 0;
-    if (isNaN(gross) || gross <= 0) return;
-
-    var annual     = gross * freq;
-    var k401Amt    = annual * (k401 / 100);
-    var fedTaxable = Math.max(0, annual - k401Amt - FEDERAL_STD_DED[status]);
-    var fedTax     = calcBracketTax(fedTaxable, FEDERAL_BRACKETS[status]);
-    var ss         = Math.min(annual, 176100) * 0.062;
-    var medicare   = annual * 0.0145;
-    var totalDed   = fedTax + ss + medicare + k401Amt;
-    var netAnnual  = annual - totalDed;
-
-    var div = function (v) { return v / freq; };
-    var fmt = function (v) { return MS.formatCurrency(v, 'USD'); };
-    var neg = function (v) { return '-' + fmt(div(v)); };
-
-    document.getElementById('r-tx-gross').textContent = fmt(div(annual));
-    document.getElementById('r-tx-ded').textContent   = '-' + fmt(div(totalDed));
-    document.getElementById('r-tx-net').textContent   = fmt(div(netAnnual));
-
-    document.getElementById('b-tx-gross').textContent = fmt(div(annual));
-    document.getElementById('b-tx-fed').textContent   = neg(fedTax);
-    document.getElementById('b-tx-ss').textContent    = neg(ss);
-    document.getElementById('b-tx-mc').textContent    = neg(medicare);
-    document.getElementById('b-tx-net').textContent   = fmt(div(netAnnual));
-
-    if (k401 > 0) {
-      document.getElementById('b-tx-401k-row').style.display = 'flex';
-      document.getElementById('b-tx-401k').textContent = neg(k401Amt);
-    } else {
-      document.getElementById('b-tx-401k-row').style.display = 'none';
-    }
-
-    document.getElementById('tx-results').style.display = 'block';
-    document.getElementById('tx-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function resetForm() {
-    document.getElementById('tx-gross').value = '';
-    document.getElementById('tx-401k').value = '0';
-    document.getElementById('tx-results').style.display = 'none';
-  }
+  fields.forEach(id=>$(id).addEventListener('input',hide));
+  $('btn-calc-tx').addEventListener('click',calculate);
+  $('btn-reset-tx').addEventListener('click',()=>{ $('tx-year').value='2026'; $('tx-gross').value=''; $('tx-freq').value='12'; $('tx-status').value='single'; $('tx-401k').value='0'; hide(); });
 })();
 </script>
 </body>
